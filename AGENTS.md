@@ -5,10 +5,10 @@
 ## 我们怎样支持不同平台
 
 - `skills/` 保存尽量通用的 Agent Skills，Codex 是目前的主要参考环境。
-- `platforms/` 只保存 Codex、Cursor 和 Claude Code 需要的清单模板，不复制技能正文。
-- `scripts/build-platform-plugins.mjs` 在仓库根部生成各平台的 marketplace，并生成共享的 `plugins/yliu-skills/`。
-- `.agents/`、`.cursor-plugin/`、`.claude-plugin/` 和 `plugins/yliu-skills/` 都是生成结果，不要手工修改。
-- Antigravity 直接使用根部的 `skills/`。公开规范没有稳定说明完整 manifest，因此不要自行猜测字段。
+- `platforms/` 只保存 Codex、Cursor、Claude Code 和 Antigravity 需要的清单模板，不复制技能正文。
+- `scripts/build-platform-plugins.mjs` 在仓库根部生成各平台的 marketplace / manifest，并生成共享的 `plugins/yliu-skills/`。
+- `.agents/`、`.cursor-plugin/`、`.claude-plugin/`、`.antigravity-plugin/` 和 `plugins/yliu-skills/` 都是生成结果，不要手工修改。
+- Antigravity 既支持通过根目录 `.antigravity-plugin/plugin.json` 直接从仓库安装，也支持安装生成的 `plugins/yliu-skills/`。
 
 新增或修改技能时，优先保持 `SKILL.md` 的正文与平台无关。Codex 专属的展示信息可以继续放在技能目录的 `agents/openai.yaml` 中；共享插件副本会忽略这个文件。
 
@@ -25,6 +25,7 @@ npm run plugins:check
 .agents/plugins/marketplace.json
 .cursor-plugin/marketplace.json
 .claude-plugin/marketplace.json
+.antigravity-plugin/plugin.json
 plugins/yliu-skills/
 ```
 

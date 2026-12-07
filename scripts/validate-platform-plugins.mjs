@@ -56,6 +56,50 @@ const claudeMarketplace = await readJson(".claude-plugin/marketplace.json");
 assert(claudeManifest.name === pluginName, "Claude Code 插件名称不一致");
 assert(claudeMarketplace.plugins[0]?.source === "./plugins/yliu-skills", "Claude Code marketplace 插件路径不正确");
 
+const antigravityAllowedKeys = new Set([
+  "$schema",
+  "name",
+  "displayName",
+  "version",
+  "description",
+  "disabled",
+  "logo",
+  "suggestedPrompts",
+  "skills",
+  "author",
+  "homepage",
+  "repository",
+  "license",
+  "keywords",
+  "extensions",
+]);
+
+function assertAntigravityManifest(manifest, label) {
+  assert(manifest.name === pluginName, `${label} 插件名称不一致`);
+  assert(
+    /^[a-z0-9]+(-[a-z0-9]+)*$/.test(manifest.name),
+    `${label} name 必须为小写 kebab-case`,
+  );
+  assert(
+    manifest.$schema === "https://antigravity.google/schemas/v1/plugin.json",
+    `${label} $schema 不正确`,
+  );
+  if (manifest.suggestedPrompts !== undefined) {
+    assert(
+      Array.isArray(manifest.suggestedPrompts) && manifest.suggestedPrompts.length <= 3,
+      `${label} suggestedPrompts 最多 3 条`,
+    );
+  }
+  for (const key of Object.keys(manifest)) {
+    assert(antigravityAllowedKeys.has(key), `${label} 包含未允许字段: ${key}`);
+  }
+}
+
+const antigravityRootManifest = await readJson(".antigravity-plugin/plugin.json");
+const antigravityPluginManifest = await readJson("plugins/yliu-skills/.antigravity-plugin/plugin.json");
+assertAntigravityManifest(antigravityRootManifest, "Antigravity 根目录");
+assertAntigravityManifest(antigravityPluginManifest, "Antigravity 共享插件");
+
 const generatedVersions = [
   codexManifest.version,
   cursorManifest.version,
@@ -64,6 +108,8 @@ const generatedVersions = [
   claudeManifest.version,
   claudeMarketplace.version,
   claudeMarketplace.plugins[0]?.version,
+  antigravityRootManifest.version,
+  antigravityPluginManifest.version,
 ];
 assert(generatedVersions.every((version) => version === generatedVersions[0]), "各平台生成版本不一致");
 

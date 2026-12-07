@@ -6,7 +6,6 @@ on:
       - main
     paths:
       - packages/file-line-audit/**
-      - packages/git-step-commit-memory/**
       - skills/**
       - platforms/**
       - scripts/build-platform-plugins.mjs
@@ -15,12 +14,12 @@ on:
       - .agents/plugins/marketplace.json
       - .cursor-plugin/marketplace.json
       - .claude-plugin/marketplace.json
+      - .antigravity-plugin/plugin.json
       - plugins/yliu-skills/**
       - .github/workflows/ci.yml
   pull_request:
     paths:
       - packages/file-line-audit/**
-      - packages/git-step-commit-memory/**
       - skills/**
       - platforms/**
       - scripts/build-platform-plugins.mjs
@@ -29,6 +28,7 @@ on:
       - .agents/plugins/marketplace.json
       - .cursor-plugin/marketplace.json
       - .claude-plugin/marketplace.json
+      - .antigravity-plugin/plugin.json
       - plugins/yliu-skills/**
       - .github/workflows/ci.yml
   workflow_dispatch:
@@ -60,12 +60,11 @@ jobs:
         with:
           node-version: 24
 
+      - name: Check Go format and vet
+        run: npm run go:check
+
       - name: Test file-line-audit
         working-directory: packages/file-line-audit
-        run: go test -v ./...
-
-      - name: Test git-step-commit-memory
-        working-directory: packages/git-step-commit-memory
         run: go test -v ./...
 
       - name: Build multi-platform plugin
@@ -99,9 +98,7 @@ jobs:
       - name: Rebuild packaged binaries
         run: |
           chmod +x ./packages/file-line-audit/scripts/build-skill.sh
-          chmod +x ./packages/git-step-commit-memory/scripts/build-skill.sh
           ./packages/file-line-audit/scripts/build-skill.sh
-          ./packages/git-step-commit-memory/scripts/build-skill.sh
 
       - name: Rebuild multi-platform plugin
         run: |

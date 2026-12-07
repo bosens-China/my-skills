@@ -68,6 +68,10 @@ await render(
   "platforms/claude-code/marketplace.json",
   path.join(root, ".claude-plugin", "marketplace.json"),
 );
+await render(
+  "platforms/antigravity/plugin.json",
+  path.join(root, ".antigravity-plugin", "plugin.json"),
+);
 
 await render(
   "platforms/codex/plugin.json",
@@ -80,6 +84,10 @@ await render(
 await render(
   "platforms/claude-code/plugin.json",
   path.join(pluginRoot, ".claude-plugin", "plugin.json"),
+);
+await render(
+  "platforms/antigravity/plugin.json",
+  path.join(pluginRoot, ".antigravity-plugin", "plugin.json"),
 );
 
 await copySkills(path.join(pluginRoot, "skills"));

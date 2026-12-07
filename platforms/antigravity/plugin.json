@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "yliu-skills",
+  "displayName": "Yliu Skills",
+  "version": "{{VERSION}}",
+  "description": "Yliu's reusable product development, Chinese technical writing, npm publishing, PRD, Git, and engineering workflow skills.",
+  "suggestedPrompts": [
+    "按照 Yliu 的产品开发方法论实现这个需求。",
+    "帮我规范并润色这篇中文技术文章。",
+    "分析当前未提交改动并按意图分组原子提交。"
+  ],
+  "author": {
+    "name": "Yliu",
+    "url": "https://github.com/bosens-China"
+  },
+  "homepage": "https://github.com/bosens-China/my-skills",
+  "repository": "https://github.com/bosens-China/my-skills",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "development",
+    "writing",
+    "workflow"
+  ]
+}
