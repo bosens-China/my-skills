@@ -52,7 +52,7 @@
 
 ## Trusted Publisher 模型
 
-npm 按包保存 Trusted Publisher，不按 organization、scope 或仓库保存。多个包可以全部绑定同一个：
+npm 按包保存 Trusted Publisher，不按 organization、scope 或仓库保存。每个包最多可配置 **10 个** Trusted Publisher（例如拆分正式版与预发布 workflow），多个包也可以共用同一个：
 
 ```text
 Repository: acme/monorepo
@@ -60,7 +60,7 @@ Workflow: release.yml
 Environment: npm
 ```
 
-但每个 npm 包都必须单独建立配置。新 workspace 的包必须先完成首次发布。
+但每个 npm 包都必须单独建立配置。新 workspace 的包必须先完成首次发布；新建的 Trusted Publisher 配置需在 **2 天内** 完成首次成功发布，否则会过期失效。
 
 ## 批量配置
 
@@ -109,7 +109,8 @@ npm publish \
 - 优先复用仓库已有 Changesets、Lerna 或发布脚本。
 - 只有确实需要版本计算、依赖联动和 changelog 自动化时才新增工具。
 - 确认工具最终调用支持 OIDC 的 npm CLI。
-- 不要用 `npm whoami` 判断 OIDC 是否可用；OIDC 只在 publish/stage 操作期间生效。
+- 不要用 `npm whoami` 判断 OIDC 是否可用；OIDC 只在 publish / stage publish / 已授权的 dist-tag 操作期间生效。
+- 若 monorepo 采用 Staged Publishing，维护者可在 npmjs.com 的 **Staged Packages** 页批量审批或拒绝（单批最多 100 个包版本、同一包每批限选 1 个版本，只需一次 2FA；需等待自动安全校验完成，且批次内单包失败不会回滚已成功的包）。
 
 ## 非原子性
 
@@ -128,7 +129,9 @@ npm publish \
 
 ## 官方来源
 
-- [`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)
+- [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
+- [Staged Publishing](https://docs.npmjs.com/staged-publishing)
+- [`npm trust`](https://docs.npmjs.com/cli/v12/commands/npm-trust/)
 - [`npm publish`](https://docs.npmjs.com/cli/publish/)
 - [npm workspaces](https://docs.npmjs.com/misc/workspaces/)
 - [`package.json`](https://docs.npmjs.com/cli/configuring-npm/package-json/)

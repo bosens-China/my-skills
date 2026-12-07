@@ -1,6 +1,6 @@
 {
   "name": "yliu-skills",
-  "version": "0.3.0+git.851c5aa2796a",
+  "version": "0.3.0+git.aec4d3c7074b",
   "description": "Yliu's reusable product development, writing, publishing, and engineering workflows.",
   "author": {
     "name": "Yliu",
@@ -30,7 +30,7 @@
     "defaultPrompt": [
       "按照 Yliu 的产品开发方法论实现这个需求。",
       "帮我规范并润色这篇中文技术文章。",
-      "分析当前改动并给出分步提交计划。"
+      "分析当前未提交改动并按意图分组原子提交。"
     ]
   }
 }

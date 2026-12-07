@@ -1,88 +1,42 @@
 ---
 name: chinese-article-writing
-description: Create, rewrite, polish, and proofread Chinese articles, technical blogs, documentation, and technical talks. Use when the user asks for Chinese writing help, Chinese technical article structure, tone consistency, proofreading, terminology consistency, punctuation, spacing, formatting, or fixing awkward Chinese prose.
+description: "Create, rewrite, polish, and proofread Chinese articles, technical blogs, documentation, and technical talks. Enforces clean Chinese typography, terminology consistency, natural human prose without AI cliches, and structured engineering storytelling. Use when asked to write or polish Chinese technical articles, fix tone inconsistency, proofread typos/punctuation/spacing, or organize documentation (写技术文章、润色中文博客、校对错别字和排版、统一术语与语气、去 AI 味)."
 ---
 
 # 中文文章书写助手
 
-本技能用于指导中文文章的书写，解决“不知道如何写、只能凭感觉写”的问题。
-内容分为写作语气、写作流程和写作规范。请根据任务按需读取参考文件，不要默认加载全部 references。
+用于创作、重写、润色与校对中文技术文章、博客、技术分享和文档。按任务读取对应参考文件，不要默认加载全部 references。
 
-## 适用场景
+## 两种工作模式
 
-当用户需要以下任务时，使用本技能：
+### 1. 创作或重写模式
 
-- 编写中文技术文章、博客或技术分享
-- 规范或润色已有中文文档
-- 统一文章风格与结构
-- 提高文章的专业性与可读性
-- **修复文章中的语气不一致问题**
-- **修正错别字、病句、用词不当**
-- **统一英文大小写、术语与格式**
+1. 明确文章类型（技术复盘、方案演进、教程、文档）与目标读者。
+2. 写技术文章、博客或需要贴近作者风格时，读取 [个人写作风格与范例](./references/style-and-examples.md)。
+3. 按需参考 [中文排版与校对速查](./references/formatting-rules.md)；编写整套软件手册或知识库时再读 [文档体系与命名](./references/doc-structure.md)。
+4. 先立骨架再展开：用真实场景或问题切入，讲清方案取舍与收益，结尾克制务实。
 
-## 使用流程
+### 2. 润色与校对模式
 
-根据用户需求，选择以下执行方式：
+1. 先通读全文或目标段落，判断作者原有语气（技术理性 / 分享叙述 / 教学说明）。
+2. 读取 [中文排版与校对速查](./references/formatting-rules.md)，在不改变原意、不抹平作者声音的前提下，修复：
+   - 错别字、语序拗口与重复冗余
+   - 语气前后割裂（口语与书面语混用、情绪化夸张）
+   - 英文大小写与缩写不统一（如 API、HTTP、i18n）、中英文空格与标点混用
+   - 同一概念术语前后不一致
+3. 校对完成后，简明列出主要修改类别，方便作者核对。
 
-### 生成或重写模式
+## 核心写作红线
 
-1. 明确文章类型与目标读者
-2. 判断是否需要读取语气示例
-3. 按任务类型读取对应写作规范
-4. 生成完整文章或重写指定内容
+- **先保原意，再提质感**：清晰、准确、克制、一致，不为显得“正式”而改写作者核心观点。
+- **坚决去 AI 味**：
+  - 少用空洞过渡词与套话（如「值得注意的是」「总而言之」「显而易见」「不仅……而且……」「赋能/抓手/闭环」）。
+  - 避免机械的三段式排比和堆砌形容词；直说结论、给具体例子或真实取舍。
+  - 不用感叹号烘托情绪，技术文章默认平静、陈述、主动语态。
+- **术语与格式一致**：同一概念全文只用一种叫法（首次出现可注全称或中文，后续用简称）；中英文间距、数字格式和标点风格全文统一。
 
-### 修复与校对模式
+## 按需读取参考文件
 
-1. 通读用户提供的全文或指定段落
-2. 统一整体语气，避免前后风格不一致
-3. 修复以下常见问题：
-   - 错别字与明显病句
-   - 英文与缩写的大小写不一致
-   - 技术术语前后不统一
-   - 口语化、模糊或不精确表达
-4. 在不改变原意的前提下提升清晰度与专业度
-
-## 参考文件选择
-
-按任务选择参考文件，不要为了普通润色或短文本修复加载全部文件：
-
-- 标题、层级、目录命名：读取 [标题规范](./references/title.md)
-- 句子、字间距、英文处理、表达风格：读取 [文本规范](./references/text.md)
-- 段落组织、引用、段落长度：读取 [段落规范](./references/paragraph.md)
-- 数字、百分比、货币、范围表达：读取 [数值规范](./references/number.md)
-- 标点、引号、括号、破折号、省略号：读取 [标点符号规范](./references/marks.md)
-- 技术文档、手册、知识库结构：读取 [文档体系规范](./references/structure.md)
-- 长文写作、技术分享、需要模仿语气时：读取 [语气示例](./references/sample-article.md)
-
-`sample-article.md` 只用于参考表达节奏、段落组织和技术叙述语气，不要复用其中的主题、观点或具体内容。
-
-## 中文写作规范
-
-中文技术文档应优先保证清晰、准确、克制和一致。修改文章时，先保持原意，再优化结构和表达。
-
-## 常见写作问题修复规范
-
-在修复与校对模式下，请遵循以下原则：
-
-### 语气
-
-- 保持全文语气一致（技术理性 / 分享叙述 / 教学说明）
-- 避免同一篇文章中混用口语与正式书面语
-- 避免情绪化或夸张表达（除非是分享类文章）
-
-### 错别字与病句
-
-- 修正明显错别字
-- 调整语序不通顺的句子
-- 删除重复或冗余表达
-
-### 大小写与格式
-
-- 英文缩写统一大小写（如 API、HTTP、i18n）
-- 中英文之间保留适当空格
-- 数字与单位格式保持一致
-
-### 术语一致性
-
-- 同一概念只使用一种表述
-- 首次出现时可给出全称，后续使用简称
+- [个人写作风格与范例](./references/style-and-examples.md)：写技术博客、长文或技术分享，需要参考作者结构节奏与叙述语气时读取。
+- [中文排版与校对速查](./references/formatting-rules.md)：润色、校对或检查标题、空格、句子、段落、数字与标点规范时读取。
+- [文档体系与命名](./references/doc-structure.md)：规划整套软件手册、知识库目录或文档文件命名时读取。

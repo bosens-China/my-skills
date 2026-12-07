@@ -26,7 +26,15 @@ npmjs.com → Packages → <package> → Settings → Trusted publishing
 - 包已经发布过至少一个版本。
 - 准备使用受支持的 cloud-hosted CI runner。
 
-新建配置时必须选择一个 provider，并至少允许 `npm publish` 或 `npm stage publish` 之一。一个包只能保留一个 Trusted Publisher。
+每个包最多可同时保留 **10 个** Trusted Publisher 连接（例如区分正式发布、预发布或不同 CI 平台）。已创建的连接不可直接修改；需要变更字段时，删除旧连接后新建。
+
+**Allowed actions（2026-09-03 起的网页默认行为）**：
+
+- `npm stage publish` 默认始终允许。
+- 可按需独立勾选是否允许直接执行 `npm publish`。
+- 可按需独立勾选 **Allow npm dist-tag**（允许 OIDC 运行 `npm dist-tag ls/add/rm`，需 npm `>=11.21.0` 或 `>=12.2.0`）。
+
+**48 小时首次验证期限**：新建的 Trusted Publisher 必须在 **2 天内** 完成首次成功发布以绑定仓库不可变身份；超时未验证会过期失效，只能删除后重建。
 
 ## GitHub Actions 字段映射
 
@@ -39,8 +47,9 @@ npmjs.com → Packages → <package> → Settings → Trusted publishing
 | Repository | `widgets` | `github.event.repository.name` | 只填仓库名，不填 `acme/widgets` 或 URL |
 | Workflow filename | `release.yml` | `.github/workflows/release.yml` | 只填文件名；保留 `.yml`/`.yaml`；大小写完全一致 |
 | Environment name | `npm` | `jobs.publish.environment` | 可选；使用时两边完全一致，不使用就留空 |
-| Allowed actions | `npm publish` | workflow 中的 `npm publish` | 直接上线时选择 |
-| Allowed actions | `npm stage publish` | workflow 中的 `npm stage publish` | 先暂存、再由维护者 2FA 审批时选择 |
+| Allowed actions | `npm stage publish`（默认允许） | workflow 中的 `npm stage publish` | 网页新建配置默认允许；先暂存、再由维护者 2FA 审批 |
+| Allowed actions | `npm publish`（可选） | workflow 中的 `npm publish` | 允许直接上线时勾选 |
+| Allowed actions | `Allow npm dist-tag`（可选） | workflow 中的 `npm dist-tag` | 允许管理 dist-tag 时勾选（独立权限，需 npm `>=11.21.0` 或 `>=12.2.0`） |
 
 对应 workflow：
 
@@ -83,7 +92,7 @@ jobs:
 | Project name | `widgets` | GitLab project name/path | 只填项目名 |
 | Top-level CI file path | `.gitlab-ci.yml` | 项目实际顶层 CI 配置 | 填完整相对路径，必须以 `.yml` 结尾 |
 | Environment name | `npm` | publish job 的 `environment.name` | 可选；使用时完全一致 |
-| Allowed actions | `npm publish` / `npm stage publish` | publish job 命令 | 至少选择一个 |
+| Allowed actions | `npm stage publish`（默认） / `npm publish` / `Allow npm dist-tag` | publish job 命令 | `npm stage publish` 默认允许，其余按需独立勾选 |
 
 对应 publish job：
 
@@ -123,7 +132,7 @@ publish:
 | Pipeline definition ID | UUID | Project Settings → Project Setup | 填 pipeline definition UUID |
 | VCS origin | `github.com/acme/widgets` | 项目的 VCS origin | 不带 `https://`，与项目来源一致 |
 | Context IDs | 一个或多个 UUID | Organization Settings → Contexts | 可选；用于限制只有指定 context 的 job 能发布 |
-| Allowed actions | `npm publish` / `npm stage publish` | publish job 命令 | 至少选择一个 |
+| Allowed actions | `npm stage publish`（默认） / `npm publish` / `Allow npm dist-tag` | publish job 命令 | `npm stage publish` 默认允许，其余按需独立勾选 |
 
 publish 步骤必须产生 `NPM_ID_TOKEN`：
 
@@ -140,6 +149,8 @@ publish 步骤必须产生 `NPM_ID_TOKEN`：
 ## `npm trust` 命令映射
 
 使用 npm `>=11.15.0`，从已登录且启用 2FA 的维护者环境执行。`npm trust` 不接受启用 Bypass 2FA 的 granular access token，也不接受旧式用户名/密码 basic auth。
+
+CLI 创建配置时需显式传入至少一个权限参数（`--allow-publish` 或 `--allow-stage-publish`）；若需开启 `Allow npm dist-tag` 或管理多条配置，请以 `npm trust <provider> --help` 或 npmjs.com 网站为准。
 
 ### GitHub
 
@@ -211,9 +222,17 @@ Require two-factor authentication and disallow tokens
 
 此设置禁止传统 token 发布，但不会阻止 Trusted Publisher。更严格时同时：
 
-- Trusted Publisher 只允许 `npm stage publish`。
+- Trusted Publisher 不勾选直发 `npm publish`（仅保留默认的 `npm stage publish`）。
 - CI 执行 `npm stage publish`。
 - 维护者通过 npmjs.com 或 CLI 使用 2FA 审批。
+
+## 使用 OIDC 管理 `dist-tag`
+
+当 CI 需要在不配置长期 token 的情况下调整 dist-tag（如把版本提升到 `latest` 或维护 `next`/`beta`）时：
+
+1. 在包的 Trusted Publisher 设置中勾选 **Allow npm dist-tag**（默认关闭，与 `npm publish` 权限独立）。
+2. 确保发布环境使用 npm `>=11.21.0`（v11）或 `>=12.2.0`（v12）。
+3. 直接在对应 workflow 中运行 `npm dist-tag ls/add/rm`，无需传 `NODE_AUTH_TOKEN`。读取私有包的 dist-tag 同样需要此权限。
 
 ## `package.json`
 
@@ -282,6 +301,7 @@ registry=https://registry.npmjs.org/
 ## 官方来源
 
 - [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
-- [`npm trust`](https://docs.npmjs.com/cli/v11/commands/npm-trust/)
+- [Staged Publishing](https://docs.npmjs.com/staged-publishing)
+- [`npm trust`](https://docs.npmjs.com/cli/v12/commands/npm-trust/)
 - [`package.json`](https://docs.npmjs.com/cli/configuring-npm/package-json/)
 - [npm config](https://docs.npmjs.com/cli/using-npm/config/)
