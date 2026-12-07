@@ -1,4 +1,4 @@
 interface:
   display_name: "Manage PRD Docs"
-  short_description: "Maintain current, planned, and active PRDs"
-  default_prompt: "Use $manage-prd-docs to manage this requirement across current decisions, future plans, implementation, and completion."
+  short_description: "Clarify, organize, hand off, split, and close PRDs across lifecycles"
+  default_prompt: "Use $manage-prd-docs to clarify high-impact questions, record and organize requirements across current/planned/active PRDs with handoff progress, and split oversized docs."
