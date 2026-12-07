@@ -48,7 +48,9 @@
 | Repository | `example` |
 | Workflow filename | `publish.yml` |
 | Environment name | 留空 |
-| Allowed actions | `npm publish` |
+| Allowed actions | 勾选 `npm publish`（`npm stage publish` 默认允许） |
+
+> 新建配置后需在 **2 天内** 完成首次成功发布以完成绑定，否则配置会自动过期。
 
 ## `.github/workflows/publish.yml`
 
@@ -101,14 +103,14 @@ npm publish --access public
 
 希望发布前人工审批时：
 
-1. npm Allowed actions 选择 `npm stage publish`。
+1. npm Allowed actions 保持默认的 `npm stage publish`，**不要勾选** `npm publish`。
 2. workflow 最后一步改为：
 
 ```yaml
 - run: npm stage publish
 ```
 
-3. 维护者在 npmjs.com 或 CLI 审核并使用 2FA 批准。
+3. 维护者在 npmjs.com 的 **Staged Packages** 页或通过 CLI（`npm stage approve <stage-id>`）审核并使用 2FA 批准。
 
 ## 其他 package manager
 

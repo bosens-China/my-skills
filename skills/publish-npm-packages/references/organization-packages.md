@@ -81,7 +81,7 @@ npm publish --access restricted
 
 ## Trusted Publishing
 
-公共包和私有包都可以使用 OIDC Trusted Publishing。每个包分别配置 Trusted Publisher，即使它们属于同一个 organization。
+公共包和私有包都可以使用 OIDC Trusted Publishing。每个包分别配置 Trusted Publisher（即使属于同一个 organization），单个包最多可绑定 10 个 Trusted Publisher。新建配置需在 **2 天内** 完成首次成功发布，否则会过期。
 
 配置成功并验证后，进入包的 Publishing access，选择：
 
@@ -91,7 +91,7 @@ Require two-factor authentication and disallow tokens
 
 ## 私有依赖
 
-Trusted Publishing 只认证 publish/stage 操作。CI 安装私有包仍需只读 granular token：
+Trusted Publishing 只认证 `npm publish`、`npm stage publish` 和已授权的 `npm dist-tag`。CI 安装私有包仍需只读 granular token：
 
 ```yaml
 - run: npm ci
