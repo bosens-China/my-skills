@@ -8,14 +8,18 @@ import (
 )
 
 func main() {
-	report, err := audit.Run(audit.Options{
+	result, err := audit.Run(audit.Options{
 		Args: os.Args[1:],
 		Cwd:  ".",
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "line-audit failed: %v\n", err)
-		os.Exit(1)
+		os.Exit(audit.ExitError)
 	}
 
-	fmt.Println(report)
+	if result.Output != "" {
+		fmt.Println(result.Output)
+	}
+
+	os.Exit(result.ExitCode)
 }

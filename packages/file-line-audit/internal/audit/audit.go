@@ -2,6 +2,7 @@ package audit
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -11,39 +12,87 @@ import (
 	"strings"
 )
 
+const (
+	ExitOK        = 0
+	ExitError     = 1
+	ExitThreshold = 2
+)
+
 type Options struct {
 	Args []string
 	Cwd  string
 }
 
 type FileStat struct {
-	Path  string
-	Lines int
+	Path  string `json:"path"`
+	Lines int    `json:"lines"`
 }
 
-func Run(options Options) (string, error) {
+type Result struct {
+	Output   string
+	ExitCode int
+	Stats    []FileStat
+}
+
+type jsonReport struct {
+	Threshold int        `json:"threshold"`
+	Count     int        `json:"count"`
+	Files     []FileStat `json:"files"`
+}
+
+func Run(options Options) (Result, error) {
 	cwd := options.Cwd
 	if cwd == "" {
 		cwd = "."
 	}
 
-	config, err := ParseConfig(options.Args)
+	config, err := ParseConfigWithCwd(options.Args, cwd)
 	if errors.Is(err, errHelp) {
-		return HelpText(), nil
+		return Result{
+			Output:   HelpText(),
+			ExitCode: ExitOK,
+		}, nil
 	}
 	if err != nil {
-		return "", err
+		return Result{ExitCode: ExitError}, err
 	}
 
-	stats, err := Audit(cwd, config)
+	root := cwd
+	if config.Root != "" {
+		if filepath.IsAbs(config.Root) {
+			root = config.Root
+		} else {
+			root = filepath.Join(cwd, config.Root)
+		}
+	}
+
+	stats, err := Audit(root, config)
 	if err != nil {
-		return "", err
+		return Result{ExitCode: ExitError}, err
 	}
 
-	return BuildReport(config, stats), nil
+	output, err := FormatReport(config, stats)
+	if err != nil {
+		return Result{ExitCode: ExitError}, err
+	}
+
+	exitCode := ExitOK
+	if config.Fail && len(stats) > 0 {
+		exitCode = ExitThreshold
+	}
+
+	return Result{
+		Output:   output,
+		ExitCode: exitCode,
+		Stats:    stats,
+	}, nil
 }
 
 func Audit(root string, config Config) ([]FileStat, error) {
+	if err := validateTargetsExist(root, config.Paths); err != nil {
+		return nil, err
+	}
+
 	matcher, err := newPathMatcher(root, config)
 	if err != nil {
 		return nil, err
@@ -122,6 +171,57 @@ func Audit(root string, config Config) ([]FileStat, error) {
 	return stats, nil
 }
 
+func validateTargetsExist(root string, paths []string) error {
+	for _, target := range paths {
+		if target == "." {
+			continue
+		}
+		fullPath := filepath.Join(root, filepath.FromSlash(target))
+		if _, err := os.Stat(fullPath); err != nil {
+			if errors.Is(err, os.ErrNotExist) {
+				return fmt.Errorf("target path %q does not exist", target)
+			}
+			return fmt.Errorf("stat target path %q: %w", target, err)
+		}
+	}
+	return nil
+}
+
+func FormatReport(config Config, stats []FileStat) (string, error) {
+	switch config.Format {
+	case "", FormatMarkdown:
+		return BuildReport(config, stats), nil
+	case FormatJSON:
+		files := stats
+		if files == nil {
+			files = []FileStat{}
+		}
+		payload, err := json.MarshalIndent(jsonReport{
+			Threshold: config.Threshold,
+			Count:     len(files),
+			Files:     files,
+		}, "", "  ")
+		if err != nil {
+			return "", fmt.Errorf("marshal json report: %w", err)
+		}
+		return string(payload), nil
+	case FormatGitHub:
+		if len(stats) == 0 {
+			return "", nil
+		}
+		lines := make([]string, 0, len(stats))
+		for _, stat := range stats {
+			lines = append(lines, fmt.Sprintf(
+				"::error file=%s,line=1::%s has %d lines (threshold: %d)",
+				stat.Path, stat.Path, stat.Lines, config.Threshold,
+			))
+		}
+		return strings.Join(lines, "\n"), nil
+	default:
+		return "", fmt.Errorf("unsupported format %q", config.Format)
+	}
+}
+
 func BuildReport(config Config, stats []FileStat) string {
 	lines := []string{
 		"# File Line Audit",
@@ -168,5 +268,13 @@ func isBinary(content []byte) bool {
 }
 
 func countLines(content []byte) int {
-	return bytes.Count(content, []byte{'\n'})
+	if len(content) == 0 {
+		return 0
+	}
+
+	lines := bytes.Count(content, []byte{'\n'})
+	if content[len(content)-1] != '\n' {
+		lines++
+	}
+	return lines
 }

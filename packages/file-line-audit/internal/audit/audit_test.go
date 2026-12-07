@@ -1,6 +1,7 @@
 package audit
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -75,7 +76,7 @@ func TestRunUsesCLIArgs(t *testing.T) {
 	mustWriteFile(t, filepath.Join(root, "src", "app.py"), "1\n2\n3\n4\n")
 	mustWriteFile(t, filepath.Join(root, "src", "generated", "skip.py"), "1\n2\n3\n4\n5\n")
 
-	report, err := Run(Options{
+	result, err := Run(Options{
 		Args: []string{
 			"--threshold", "3",
 			"--include", "src/**/*.py",
@@ -87,12 +88,124 @@ func TestRunUsesCLIArgs(t *testing.T) {
 		t.Fatalf("Run returned error: %v", err)
 	}
 
-	if !strings.Contains(report, "- src/app.py 4") {
-		t.Fatalf("report missing src/app.py: %s", report)
+	if result.ExitCode != ExitOK {
+		t.Fatalf("expected ExitOK without --fail, got %d", result.ExitCode)
 	}
 
-	if strings.Contains(report, "src/generated/skip.py") {
-		t.Fatalf("report should not contain excluded file: %s", report)
+	if !strings.Contains(result.Output, "- src/app.py 4") {
+		t.Fatalf("report missing src/app.py: %s", result.Output)
+	}
+
+	if strings.Contains(result.Output, "src/generated/skip.py") {
+		t.Fatalf("report should not contain excluded file: %s", result.Output)
+	}
+}
+
+func TestRunPathsExtFailAndFormats(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, ".git", "HEAD.ts"), "1\n2\n3\n4\n5\n")
+	mustWriteFile(t, filepath.Join(root, "src", "long.ts"), "1\n2\n3\n4") // no trailing newline -> 4 lines
+	mustWriteFile(t, filepath.Join(root, "src", "comp.tsx"), "1\n2\n3\n4\n5\n")
+	mustWriteFile(t, filepath.Join(root, "src", "style.css"), "1\n2\n3\n4\n5\n")
+	mustWriteFile(t, filepath.Join(root, "other", "skip.ts"), "1\n2\n3\n4\n5\n")
+
+	// 1. Directory + ext + --fail + json format
+	resJSON, err := Run(Options{
+		Args: []string{"src", "--ext", "ts,tsx", "--threshold", "4", "--fail", "--format", "json"},
+		Cwd:  root,
+	})
+	if err != nil {
+		t.Fatalf("Run json returned error: %v", err)
+	}
+	if resJSON.ExitCode != ExitThreshold {
+		t.Fatalf("expected ExitThreshold (2), got %d", resJSON.ExitCode)
+	}
+
+	var parsed jsonReport
+	if err := json.Unmarshal([]byte(resJSON.Output), &parsed); err != nil {
+		t.Fatalf("invalid json output: %v\n%s", err, resJSON.Output)
+	}
+	if parsed.Count != 2 || parsed.Threshold != 4 {
+		t.Fatalf("unexpected json report: %+v", parsed)
+	}
+	if parsed.Files[0].Path != "src/comp.tsx" || parsed.Files[0].Lines != 5 {
+		t.Fatalf("unexpected first file: %+v", parsed.Files[0])
+	}
+	if parsed.Files[1].Path != "src/long.ts" || parsed.Files[1].Lines != 4 {
+		t.Fatalf("unexpected second file (expected 4 lines without trailing newline): %+v", parsed.Files[1])
+	}
+
+	// 2. GitHub annotation format
+	resGH, err := Run(Options{
+		Args: []string{"src/long.ts", "--threshold", "4", "--fail", "--format", "github"},
+		Cwd:  root,
+	})
+	if err != nil {
+		t.Fatalf("Run github returned error: %v", err)
+	}
+	if resGH.ExitCode != ExitThreshold {
+		t.Fatalf("expected ExitThreshold (2), got %d", resGH.ExitCode)
+	}
+	wantGH := "::error file=src/long.ts,line=1::src/long.ts has 4 lines (threshold: 4)"
+	if resGH.Output != wantGH {
+		t.Fatalf("expected %q, got %q", wantGH, resGH.Output)
+	}
+
+	// 3. Clean run with --fail returns ExitOK and empty github output
+	resClean, err := Run(Options{
+		Args: []string{"src", "--ext", "ts,tsx", "--threshold", "10", "--fail", "--format", "github"},
+		Cwd:  root,
+	})
+	if err != nil {
+		t.Fatalf("Run clean returned error: %v", err)
+	}
+	if resClean.ExitCode != ExitOK || resClean.Output != "" {
+		t.Fatalf("expected ExitOK and empty output, got code=%d out=%q", resClean.ExitCode, resClean.Output)
+	}
+}
+
+func TestRunSupportsRootAndErrorsOnMissingPath(t *testing.T) {
+	t.Parallel()
+
+	parent := t.TempDir()
+	repo := filepath.Join(parent, "repo")
+	mustWriteFile(t, filepath.Join(repo, "src", "index.ts"), "1\n2\n3\n")
+
+	res, err := Run(Options{
+		Args: []string{"--root", "repo", "src", "--ext", "ts", "--threshold", "3"},
+		Cwd:  parent,
+	})
+	if err != nil {
+		t.Fatalf("Run with --root returned error: %v", err)
+	}
+	if !strings.Contains(res.Output, "- src/index.ts 3") {
+		t.Fatalf("expected src/index.ts in output: %s", res.Output)
+	}
+
+	if _, err := Run(Options{
+		Args: []string{"--root", "repo", "nonexistent", "--ext", "ts"},
+		Cwd:  parent,
+	}); err == nil {
+		t.Fatal("expected error for nonexistent target path")
+	}
+}
+
+func TestCountLinesEdgeCases(t *testing.T) {
+	t.Parallel()
+
+	if got := countLines(nil); got != 0 {
+		t.Fatalf("expected 0 for empty file, got %d", got)
+	}
+	if got := countLines([]byte("single line")); got != 1 {
+		t.Fatalf("expected 1 for single line without newline, got %d", got)
+	}
+	if got := countLines([]byte("a\nb\n")); got != 2 {
+		t.Fatalf("expected 2 for two lines with trailing newline, got %d", got)
+	}
+	if got := countLines([]byte("a\nb")); got != 2 {
+		t.Fatalf("expected 2 for two lines without trailing newline, got %d", got)
 	}
 }
 
