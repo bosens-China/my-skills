@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spug 推送助手"
+  short_description: "在现有项目中接入 Spug 短信/邮件验证码、模板告警、多通道直推与状态历史查询"
+  default_prompt: "使用 $spug-push 为当前项目编写 Spug 推送助手接入代码。"
