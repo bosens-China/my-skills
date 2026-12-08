@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "yliu-skills",
   "displayName": "Yliu Skills",
-  "version": "0.3.0+git.aec4d3c7074b",
+  "version": "0.3.0+git.6a0db96c22ed",
   "description": "Yliu's reusable product development, Chinese technical writing, npm publishing, PRD, Git, and engineering workflow skills.",
   "suggestedPrompts": [
     "按照 Yliu 的产品开发方法论实现这个需求。",
