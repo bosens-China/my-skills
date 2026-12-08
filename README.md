@@ -8,12 +8,12 @@
 | ------------------------------------------------------------ | ---------------------------------------------------------------- |
 | [apply-yliu-product-development-practices](./skills/apply-yliu-product-development-practices/) | 应用 Yliu 的产品开发方法论，覆盖项目、架构、实现、数据、界面、测试和运行。 |
 | [chinese-article-writing](./skills/chinese-article-writing/) | 规范中文技术文章、博客和技术分享的结构、语气、术语、标点与排版。 |
-| [dogecloud-oss](./skills/dogecloud-oss/)                     | 编写多吉云 OSS SDK、文件上传、图床和文件管理接入代码。            |
+| [dogecloud-oss](./skills/dogecloud-oss/)                     | 编写多吉云 OSS 上传管理、图床及融合 CDN 刷新/鉴权/证书接入代码。 |
 | [file-line-audit](./skills/file-line-audit/)                 | 扫描仓库中的源码文件，找出达到指定行数阈值的超长文件。           |
 | [git-step-commit](./skills/git-step-commit/)                 | 分析未提交更改并按意图分组原子提交，默认直提省上下文，支持全局/项目偏好与按需审查。 |
 | [manage-prd-docs](./skills/manage-prd-docs/)                 | 讨论需求时克制追问去歧义，按现行/计划/进行中三层自动分类、维护 AI 交接进度并按语义拆分超长 PRD。 |
 | [publish-npm-packages](./skills/publish-npm-packages/)       | 配置符合当前 npm OIDC 政策的单包、组织包与 monorepo 安全发布流程。 |
-| [spug-sms](./skills/spug-sms/)                               | 编写 Spug 短信发送、状态查询、发送记录与错误处理接入代码。        |
+| [spug-push](./skills/spug-push/)                             | 编写 Spug 推送助手接入代码，覆盖短信/邮件验证码、模板告警、多通道直推与状态/历史查询。 |
 
 ## 使用方式
 
