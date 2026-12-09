@@ -6,30 +6,20 @@ on:
       - main
     paths:
       - packages/file-line-audit/**
-      - skills/**
-      - platforms/**
-      - scripts/build-platform-plugins.mjs
-      - scripts/validate-platform-plugins.mjs
+      - agentweave/**
+      - agentweave.config.ts
       - package.json
-      - .agents/plugins/marketplace.json
-      - .cursor-plugin/marketplace.json
-      - .claude-plugin/marketplace.json
-      - .antigravity-plugin/plugin.json
-      - plugins/yliu-skills/**
+      - package-lock.json
+      - dist/**
       - .github/workflows/ci.yml
   pull_request:
     paths:
       - packages/file-line-audit/**
-      - skills/**
-      - platforms/**
-      - scripts/build-platform-plugins.mjs
-      - scripts/validate-platform-plugins.mjs
+      - agentweave/**
+      - agentweave.config.ts
       - package.json
-      - .agents/plugins/marketplace.json
-      - .cursor-plugin/marketplace.json
-      - .claude-plugin/marketplace.json
-      - .antigravity-plugin/plugin.json
-      - plugins/yliu-skills/**
+      - package-lock.json
+      - dist/**
       - .github/workflows/ci.yml
   workflow_dispatch:
 
@@ -59,6 +49,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
 
       - name: Check Go format and vet
         run: npm run go:check
@@ -94,6 +88,10 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
 
       - name: Rebuild packaged binaries
         run: |
@@ -104,25 +102,25 @@ jobs:
         run: |
           base_version="$(node -p "require('./package.json').version.split('+')[0]")"
           plugin_version="${base_version}+git.${GITHUB_SHA::12}"
-          node scripts/build-platform-plugins.mjs --version "${plugin_version}"
-          node scripts/validate-platform-plugins.mjs
+          npm run plugins:build -- --version "${plugin_version}"
+          npm run plugins:check
 
       - name: Commit and Push changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
+
           # 提交二进制文件和多平台插件生成结果
           git add .
-          
+
           # 检查是否有文件变更
           if git diff --cached --quiet; then
             echo "No changes to commit. Skipping."
             exit 0
           fi
-          
+
           git commit -m "chore(ci): refresh generated files [skip ci]"
-          
+
           # 此时工作区已干净，可以安全地 rebase
           git pull --rebase origin main
           git push origin main

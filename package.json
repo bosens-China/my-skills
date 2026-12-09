@@ -8,9 +8,13 @@
     "test": "go -C packages/file-line-audit test ./...",
     "go:fmt": "gofmt -w packages/file-line-audit",
     "go:check": "node -e \"const {execFileSync}=require('node:child_process');const out=execFileSync('gofmt',['-l','packages/file-line-audit'],{encoding:'utf8'}).trim();if(out){console.error('Unformatted Go files:\\n'+out);process.exit(1)}\" && go -C packages/file-line-audit vet ./...",
-    "plugins:build": "node scripts/build-platform-plugins.mjs",
-    "plugins:check": "node scripts/validate-platform-plugins.mjs",
+    "plugins:build": "agentweave-core build",
+    "plugins:check": "agentweave-install ./dist -t codex,claude,cursor,antigravity --dry-run --json",
     "line:audit": "go -C packages/file-line-audit run ./cmd/line-audit",
     "build:file-line-audit": "powershell -ExecutionPolicy Bypass -File ./packages/file-line-audit/scripts/build-skill.ps1"
+  },
+  "devDependencies": {
+    "@agentweave/core": "^0.1.0",
+    "@agentweave/install": "^0.1.0"
   }
 }

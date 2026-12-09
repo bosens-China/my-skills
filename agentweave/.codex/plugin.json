@@ -1,0 +1,12 @@
+{
+  "skills": "./skills/",
+  "interface": {
+    "shortDescription": "可复用的产品开发、写作与工程工作流",
+    "longDescription": "Yliu 在产品开发、中文写作、发布和工程维护中的实践沉淀。",
+    "capabilities": [
+      "Development",
+      "Writing",
+      "Workflow"
+    ]
+  }
+}

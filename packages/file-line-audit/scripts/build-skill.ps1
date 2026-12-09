@@ -3,7 +3,7 @@ $ErrorActionPreference = "Stop"
 
 $packageRoot = Split-Path -Parent $PSScriptRoot
 $repoRoot = Split-Path -Parent (Split-Path -Parent $packageRoot)
-$outputDir = Join-Path $repoRoot "skills\file-line-audit\scripts"
+$outputDir = Join-Path $repoRoot "agentweave\skills\file-line-audit\scripts"
 
 New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
 

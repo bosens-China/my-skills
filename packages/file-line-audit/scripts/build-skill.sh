@@ -3,7 +3,7 @@ set -euo pipefail
 
 package_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 repo_root="$(cd "$package_root/../.." && pwd)"
-output_dir="$repo_root/skills/file-line-audit/scripts"
+output_dir="$repo_root/agentweave/skills/file-line-audit/scripts"
 
 mkdir -p "$output_dir"
 
