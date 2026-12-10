@@ -5,7 +5,6 @@ license: MIT
 compatibility: Requires a bundled binary from scripts/ matching the host OS and CPU architecture (Windows amd64, Linux amd64, Linux arm64, macOS amd64, macOS arm64). Does not require git to be installed.
 metadata:
   author: github.com/bosens-China
-  version: "0.3.0"
 ---
 
 # File Line Audit
@@ -103,6 +102,7 @@ chmod +x <bin>
 
 范围组合规则：
 - `paths` + `--ext`：只扫目标路径下匹配后缀的文件。
+- `--include` + `--ext`：只扫匹配 glob 且符合后缀的文件。
 - 仅 `paths`：扫目标路径下全部非二进制、未被忽略的文本文件。
 - 仅 `--ext`：扫整个仓库中匹配后缀的文件。
 - `paths`、`--ext`、`--include` 至少提供一种；显式传入的目标路径不存在时会直接报错。

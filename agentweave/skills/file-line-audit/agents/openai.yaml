@@ -1,0 +1,4 @@
+interface:
+  display_name: "File Line Audit"
+  short_description: "Audit oversized source files for interactive reviews and CI gates"
+  default_prompt: "Use $file-line-audit to find oversized source files in this repository or configure a CI file-length gate."
