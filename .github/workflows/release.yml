@@ -1,0 +1,90 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release 标签（留空则自动使用 package.json 的版本号，例如 v0.3.0）'
+        required: false
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Resolve release tag and version
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            tag="${GITHUB_REF_NAME}"
+          elif [ -n "${INPUT_TAG}" ]; then
+            tag="${INPUT_TAG}"
+          else
+            pkg_ver="$(node -p "require('./package.json').version")"
+            tag="v${pkg_ver}"
+          fi
+          version="${tag#v}"
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: packages/file-line-audit/go.mod
+          cache: true
+          cache-dependency-path: packages/file-line-audit/go.sum
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Check Go format and vet
+        run: npm run go:check
+
+      - name: Test file-line-audit
+        working-directory: packages/file-line-audit
+        run: go test -v ./...
+
+      - name: Build cross-platform Go binaries
+        run: |
+          chmod +x ./packages/file-line-audit/scripts/build-skill.sh
+          ./packages/file-line-audit/scripts/build-skill.sh
+
+      - name: Build and pack Release archive
+        run: npm run plugins:pack -- --version "${{ steps.meta.outputs.version }}"
+
+      - name: Validate Release archive
+        run: npm run plugins:check
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" agentweave-dist.tar.gz --clobber
+          else
+            gh release create "${RELEASE_TAG}" agentweave-dist.tar.gz \
+              --title "${RELEASE_TAG}" \
+              --generate-notes
+          fi
