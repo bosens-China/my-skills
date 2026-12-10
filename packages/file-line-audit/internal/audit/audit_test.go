@@ -1,9 +1,11 @@
 package audit
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -192,20 +194,139 @@ func TestRunSupportsRootAndErrorsOnMissingPath(t *testing.T) {
 	}
 }
 
-func TestCountLinesEdgeCases(t *testing.T) {
+func TestRunIncludeWithExtFiltersScope(t *testing.T) {
 	t.Parallel()
 
-	if got := countLines(nil); got != 0 {
-		t.Fatalf("expected 0 for empty file, got %d", got)
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "packages", "a", "keep.ts"), "1\n2\n3\n4\n")
+	mustWriteFile(t, filepath.Join(root, "packages", "a", "skip.js"), "1\n2\n3\n4\n5\n")
+	mustWriteFile(t, filepath.Join(root, "other", "outside.ts"), "1\n2\n3\n4\n5\n")
+
+	res, err := Run(Options{
+		Args: []string{"--include", "packages/**", "--ext", "ts", "--threshold", "3"},
+		Cwd:  root,
+	})
+	if err != nil {
+		t.Fatalf("Run returned error: %v", err)
 	}
-	if got := countLines([]byte("single line")); got != 1 {
-		t.Fatalf("expected 1 for single line without newline, got %d", got)
+
+	if len(res.Stats) != 1 || res.Stats[0].Path != "packages/a/keep.ts" {
+		t.Fatalf("expected only packages/a/keep.ts, got %+v", res.Stats)
 	}
-	if got := countLines([]byte("a\nb\n")); got != 2 {
-		t.Fatalf("expected 2 for two lines with trailing newline, got %d", got)
+}
+
+func TestRunConfigIncludeOverrideDoesNotWidenScan(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, ".line-audit.json"), `{
+		"threshold": 3,
+		"paths": ["src"],
+		"ext": ["ts"]
+	}`)
+	mustWriteFile(t, filepath.Join(root, "src", "app.ts"), "1\n2\n3\n4\n")
+	mustWriteFile(t, filepath.Join(root, "other", "other.ts"), "1\n2\n3\n4\n")
+	mustWriteFile(t, filepath.Join(root, "packages", "tool", "main.go"), "1\n2\n3\n4\n")
+
+	res, err := Run(Options{
+		Args: []string{"--config", ".line-audit.json", "--include", "packages/**/*.go"},
+		Cwd:  root,
+	})
+	if err != nil {
+		t.Fatalf("Run returned error: %v", err)
 	}
-	if got := countLines([]byte("a\nb")); got != 2 {
-		t.Fatalf("expected 2 for two lines without trailing newline, got %d", got)
+
+	if len(res.Stats) != 1 || res.Stats[0].Path != "packages/tool/main.go" {
+		t.Fatalf("expected only packages/tool/main.go, got %+v", res.Stats)
+	}
+}
+
+func TestFormatReportGitHubEscapesSpecialChars(t *testing.T) {
+	t.Parallel()
+
+	stat := FileStat{
+		Path:  "src/a,b:c%d\n::warning::injected\r.ts",
+		Lines: 450,
+	}
+	out, err := FormatReport(Config{Threshold: 400, Format: FormatGitHub}, []FileStat{stat})
+	if err != nil {
+		t.Fatalf("FormatReport returned error: %v", err)
+	}
+
+	want := "::error file=src/a%2Cb%3Ac%25d%0A%3A%3Awarning%3A%3Ainjected%0D.ts,line=1::src/a,b:c%25d%0A::warning::injected%0D.ts has 450 lines (threshold: 400)"
+	if out != want {
+		t.Fatalf("unexpected escaped github output:\nwant: %q\ngot:  %q", want, out)
+	}
+}
+
+func TestAuditSkipsSymlinks(t *testing.T) {
+	t.Parallel()
+
+	if runtime.GOOS == "windows" {
+		t.Skip("symlink creation requires elevated privileges on Windows")
+	}
+
+	outside := t.TempDir()
+	mustWriteFile(t, filepath.Join(outside, "secret.ts"), "1\n2\n3\n4\n5\n")
+
+	root := t.TempDir()
+	mustWriteFile(t, filepath.Join(root, "src", "real.ts"), "1\n2\n3\n4\n")
+
+	if err := os.Symlink(filepath.Join(root, "src", "missing.ts"), filepath.Join(root, "src", "broken.ts")); err != nil {
+		t.Fatalf("create broken symlink: %v", err)
+	}
+	if err := os.Symlink(filepath.Join(outside, "secret.ts"), filepath.Join(root, "src", "file-link.ts")); err != nil {
+		t.Fatalf("create file symlink: %v", err)
+	}
+	if err := os.Symlink(outside, filepath.Join(root, "src", "dir-link")); err != nil {
+		t.Fatalf("create dir symlink: %v", err)
+	}
+
+	stats, err := Audit(root, Config{
+		Threshold: 3,
+		Paths:     []string{"src"},
+		Ext:       []string{"ts"},
+	})
+	if err != nil {
+		t.Fatalf("Audit returned error on symlinks: %v", err)
+	}
+
+	if len(stats) != 1 || stats[0].Path != "src/real.ts" {
+		t.Fatalf("expected only src/real.ts, got %+v", stats)
+	}
+}
+
+func TestInspectReaderEdgeCases(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name       string
+		content    []byte
+		wantLines  int
+		wantBinary bool
+	}{
+		{name: "empty", content: nil, wantLines: 0, wantBinary: false},
+		{name: "single line no newline", content: []byte("single line"), wantLines: 1, wantBinary: false},
+		{name: "two lines trailing newline", content: []byte("a\nb\n"), wantLines: 2, wantBinary: false},
+		{name: "two lines no trailing newline", content: []byte("a\nb"), wantLines: 2, wantBinary: false},
+		{name: "binary nul byte", content: []byte("hello\x00world\n1\n2\n"), wantLines: 0, wantBinary: true},
+		{name: "binary high control ratio", content: []byte{1, 2, 3, 4, 'a', 'b'}, wantLines: 0, wantBinary: true},
+		{name: "large multi-chunk text", content: []byte(strings.Repeat("line\n", 10000) + "tail"), wantLines: 10001, wantBinary: false},
+	}
+
+	for _, tc := range cases {
+		for _, bufSize := range []int{7, readBufferSize} {
+			lines, binary, err := inspectReader(bytes.NewReader(tc.content), make([]byte, bufSize))
+			if err != nil {
+				t.Fatalf("%s (buf=%d): unexpected error: %v", tc.name, bufSize, err)
+			}
+			if binary != tc.wantBinary {
+				t.Fatalf("%s (buf=%d): expected binary=%v, got %v", tc.name, bufSize, tc.wantBinary, binary)
+			}
+			if lines != tc.wantLines {
+				t.Fatalf("%s (buf=%d): expected lines=%d, got %d", tc.name, bufSize, tc.wantLines, lines)
+			}
+		}
 	}
 }
 

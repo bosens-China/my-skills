@@ -11,7 +11,7 @@ build_target() {
   local goos="$1"
   local goarch="$2"
   local output="$3"
-  GOOS="$goos" GOARCH="$goarch" go build -o "$output_dir/$output" ./cmd/line-audit
+  CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" go build -trimpath -ldflags="-s -w" -o "$output_dir/$output" ./cmd/line-audit
 }
 
 cd "$package_root"

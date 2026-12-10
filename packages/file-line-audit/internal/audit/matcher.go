@@ -85,6 +85,10 @@ func (m *pathMatcher) dirCanMatchTargetPaths(dirPath string) bool {
 func (m *pathMatcher) shouldAudit(relPath string) (bool, error) {
 	slashPath := filepath.ToSlash(relPath)
 
+	if !m.matchesExtension(slashPath) {
+		return false, nil
+	}
+
 	if m.hasInclude {
 		for _, pattern := range m.include {
 			matched, err := doublestar.Match(pattern, slashPath)
@@ -98,13 +102,11 @@ func (m *pathMatcher) shouldAudit(relPath string) (bool, error) {
 		}
 	}
 
-	if m.hasPaths || m.hasExt {
-		if m.matchesTargetPaths(slashPath) && m.matchesExtension(slashPath) {
-			return true, nil
-		}
+	if m.hasPaths {
+		return m.matchesTargetPaths(slashPath), nil
 	}
 
-	return false, nil
+	return !m.hasInclude && m.hasExt, nil
 }
 
 func (m *pathMatcher) matchesTargetPaths(slashPath string) bool {

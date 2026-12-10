@@ -15,14 +15,28 @@ $targets = @(
   @{ GOOS = "darwin"; GOARCH = "arm64"; Output = "line-audit-darwin-arm64" }
 )
 
-foreach ($target in $targets) {
-  $env:GOOS = $target.GOOS
-  $env:GOARCH = $target.GOARCH
-  $outputPath = Join-Path $outputDir $target.Output
-  Push-Location $packageRoot
-  & go build -o $outputPath ./cmd/line-audit
-  Pop-Location
-}
+$origCgoEnabled = $env:CGO_ENABLED
+$origGoos = $env:GOOS
+$origGoarch = $env:GOARCH
 
-Remove-Item Env:GOOS -ErrorAction SilentlyContinue
-Remove-Item Env:GOARCH -ErrorAction SilentlyContinue
+Push-Location $packageRoot
+try {
+  foreach ($target in $targets) {
+    $goos = $target.GOOS
+    $goarch = $target.GOARCH
+    $env:CGO_ENABLED = "0"
+    $env:GOOS = $goos
+    $env:GOARCH = $goarch
+    $outputPath = Join-Path $outputDir $target.Output
+    & go build -trimpath "-ldflags=-s -w" -o $outputPath ./cmd/line-audit
+    if ($LASTEXITCODE -ne 0) {
+      throw "go build failed for $goos/$goarch (exit $LASTEXITCODE)"
+    }
+  }
+}
+finally {
+  Pop-Location
+  if ($null -eq $origCgoEnabled) { Remove-Item Env:CGO_ENABLED -ErrorAction SilentlyContinue } else { $env:CGO_ENABLED = $origCgoEnabled }
+  if ($null -eq $origGoos) { Remove-Item Env:GOOS -ErrorAction SilentlyContinue } else { $env:GOOS = $origGoos }
+  if ($null -eq $origGoarch) { Remove-Item Env:GOARCH -ErrorAction SilentlyContinue } else { $env:GOARCH = $origGoarch }
+}

@@ -254,6 +254,9 @@ func applyPatch(config *Config, patch configPatch, isOverride bool) {
 		config.Include = append([]string(nil), patch.Include...)
 		if isOverride {
 			config.Paths = nil
+			if !patch.hasExt {
+				config.Ext = nil
+			}
 		}
 	}
 
@@ -295,8 +298,8 @@ func normalizeAndValidateConfig(config *Config) error {
 	}
 	config.Ext = exts
 
-	config.Include = normalizePatterns(config.Include)
-	config.Exclude = normalizePatterns(config.Exclude)
+	config.Include = normalizeIncludePatterns(config.Include)
+	config.Exclude = normalizeExcludePatterns(config.Exclude)
 
 	if len(config.Paths) == 0 && len(config.Ext) == 0 && len(config.Include) == 0 {
 		return errors.New("specify at least one path, --ext, or --include pattern")
@@ -387,7 +390,7 @@ func normalizeTargetPaths(paths []string) ([]string, error) {
 			continue
 		}
 		slashed := filepath.ToSlash(trimmed)
-		if filepath.IsAbs(trimmed) {
+		if filepath.IsAbs(trimmed) || filepath.VolumeName(trimmed) != "" || hasWindowsDrivePrefix(trimmed) || strings.HasPrefix(slashed, "/") {
 			return nil, fmt.Errorf("target path %q must be relative to repository root (use --root for repository path)", raw)
 		}
 		cleaned := filepath.ToSlash(filepath.Clean(slashed))
@@ -403,7 +406,15 @@ func normalizeTargetPaths(paths []string) ([]string, error) {
 	return normalized, nil
 }
 
-func normalizePatterns(patterns []string) []string {
+func hasWindowsDrivePrefix(path string) bool {
+	if len(path) < 2 || path[1] != ':' {
+		return false
+	}
+	drive := path[0]
+	return (drive >= 'a' && drive <= 'z') || (drive >= 'A' && drive <= 'Z')
+}
+
+func normalizeIncludePatterns(patterns []string) []string {
 	normalized := make([]string, 0, len(patterns))
 	for _, pattern := range patterns {
 		trimmed := strings.TrimSpace(pattern)
@@ -412,6 +423,20 @@ func normalizePatterns(patterns []string) []string {
 		}
 
 		normalized = append(normalized, filepath.ToSlash(trimmed))
+	}
+
+	return normalized
+}
+
+func normalizeExcludePatterns(patterns []string) []string {
+	normalized := make([]string, 0, len(patterns))
+	for _, pattern := range patterns {
+		trimmed := strings.TrimSpace(pattern)
+		if trimmed == "" {
+			continue
+		}
+
+		normalized = append(normalized, trimmed)
 	}
 
 	return normalized

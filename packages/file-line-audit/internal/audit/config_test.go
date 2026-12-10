@@ -158,6 +158,74 @@ func TestParseConfigLoadsFileAndAppliesCLIOverrides(t *testing.T) {
 	}
 }
 
+func TestParseConfigIncludeOverridesConfigPathsAndExt(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	cfgFile := filepath.Join(dir, ".line-audit.json")
+	content := `{
+		"threshold": 400,
+		"paths": ["src", "apps"],
+		"ext": ["ts", "tsx"],
+		"exclude": ["dist/"]
+	}`
+	if err := os.WriteFile(cfgFile, []byte(content), 0o644); err != nil {
+		t.Fatalf("write config file: %v", err)
+	}
+
+	// Overriding with --include alone clears config paths and stale config ext.
+	cfgIncludeOnly, err := ParseConfigWithCwd([]string{
+		"--config", ".line-audit.json",
+		"--include", "packages/**/*.go",
+	}, dir)
+	if err != nil {
+		t.Fatalf("ParseConfigWithCwd returned error: %v", err)
+	}
+	if len(cfgIncludeOnly.Paths) != 0 {
+		t.Fatalf("expected config paths cleared, got %#v", cfgIncludeOnly.Paths)
+	}
+	if len(cfgIncludeOnly.Ext) != 0 {
+		t.Fatalf("expected config ext cleared, got %#v", cfgIncludeOnly.Ext)
+	}
+	if !reflect.DeepEqual(cfgIncludeOnly.Include, []string{"packages/**/*.go"}) {
+		t.Fatalf("unexpected include: %#v", cfgIncludeOnly.Include)
+	}
+
+	// Overriding with --include and --ext keeps the explicit CLI --ext.
+	cfgIncludeExt, err := ParseConfigWithCwd([]string{
+		"--config", ".line-audit.json",
+		"--include", "packages/**",
+		"--ext", "go",
+	}, dir)
+	if err != nil {
+		t.Fatalf("ParseConfigWithCwd returned error: %v", err)
+	}
+	if len(cfgIncludeExt.Paths) != 0 {
+		t.Fatalf("expected config paths cleared, got %#v", cfgIncludeExt.Paths)
+	}
+	if !reflect.DeepEqual(cfgIncludeExt.Ext, []string{"go"}) {
+		t.Fatalf("expected explicit CLI ext [go], got %#v", cfgIncludeExt.Ext)
+	}
+}
+
+func TestParseConfigPreservesExcludeBackslashEscapes(t *testing.T) {
+	t.Parallel()
+
+	config, err := ParseConfig([]string{
+		"src",
+		"--exclude", `\!important.ts`,
+		"--exclude", `\#notes.md`,
+	})
+	if err != nil {
+		t.Fatalf("ParseConfig returned error: %v", err)
+	}
+
+	wantExclude := []string{`\!important.ts`, `\#notes.md`}
+	if !reflect.DeepEqual(config.Exclude, wantExclude) {
+		t.Fatalf("expected exclude escapes preserved %#v, got %#v", wantExclude, config.Exclude)
+	}
+}
+
 func TestParseConfigRejectsInvalidInputs(t *testing.T) {
 	t.Parallel()
 
@@ -166,6 +234,9 @@ func TestParseConfigRejectsInvalidInputs(t *testing.T) {
 		{"src", "--format", "xml"},
 		{"src", "--ext", "ts/tsx"},
 		{"../outside", "--ext", "ts"},
+		{"C:src", "--ext", "ts"},
+		{`C:\src`, "--ext", "ts"},
+		{"/etc/passwd", "--ext", "ts"},
 	}
 
 	for _, args := range cases {

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -16,6 +17,24 @@ const (
 	ExitOK        = 0
 	ExitError     = 1
 	ExitThreshold = 2
+
+	binarySampleLimit = 8000
+	readBufferSize    = 32 * 1024
+)
+
+var (
+	githubPropertyReplacer = strings.NewReplacer(
+		"%", "%25",
+		"\r", "%0D",
+		"\n", "%0A",
+		":", "%3A",
+		",", "%2C",
+	)
+	githubDataReplacer = strings.NewReplacer(
+		"%", "%25",
+		"\r", "%0D",
+		"\n", "%0A",
+	)
 )
 
 type Options struct {
@@ -99,6 +118,7 @@ func Audit(root string, config Config) ([]FileStat, error) {
 	}
 
 	stats := make([]FileStat, 0)
+	readBuf := make([]byte, readBufferSize)
 	err = filepath.WalkDir(root, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
@@ -126,6 +146,10 @@ func Audit(root string, config Config) ([]FileStat, error) {
 			return nil
 		}
 
+		if !entry.Type().IsRegular() {
+			return nil
+		}
+
 		shouldAudit, err := matcher.shouldAudit(relPath)
 		if err != nil {
 			return err
@@ -135,16 +159,15 @@ func Audit(root string, config Config) ([]FileStat, error) {
 			return nil
 		}
 
-		content, err := os.ReadFile(path)
+		lines, binary, err := inspectFile(path, readBuf)
 		if err != nil {
 			return fmt.Errorf("read file %q: %w", relPath, err)
 		}
 
-		if isBinary(content) {
+		if binary {
 			return nil
 		}
 
-		lines := countLines(content)
 		if lines < config.Threshold {
 			return nil
 		}
@@ -211,9 +234,14 @@ func FormatReport(config Config, stats []FileStat) (string, error) {
 		}
 		lines := make([]string, 0, len(stats))
 		for _, stat := range stats {
+			fileProp := escapeGitHubProperty(stat.Path)
+			message := escapeGitHubData(fmt.Sprintf(
+				"%s has %d lines (threshold: %d)",
+				stat.Path, stat.Lines, config.Threshold,
+			))
 			lines = append(lines, fmt.Sprintf(
-				"::error file=%s,line=1::%s has %d lines (threshold: %d)",
-				stat.Path, stat.Path, stat.Lines, config.Threshold,
+				"::error file=%s,line=1::%s",
+				fileProp, message,
 			))
 		}
 		return strings.Join(lines, "\n"), nil
@@ -242,39 +270,86 @@ func BuildReport(config Config, stats []FileStat) string {
 	return strings.Join(lines, "\n")
 }
 
-func isBinary(content []byte) bool {
-	if len(content) == 0 {
-		return false
-	}
-
-	sampleSize := len(content)
-	if sampleSize > 8000 {
-		sampleSize = 8000
-	}
-
-	suspicious := 0
-	for _, value := range content[:sampleSize] {
-		if value == 0 {
-			return true
-		}
-
-		isControl := (value >= 1 && value <= 8) || value == 11 || value == 12 || (value >= 14 && value <= 31)
-		if isControl {
-			suspicious++
-		}
-	}
-
-	return float64(suspicious)/float64(sampleSize) > 0.3
+func escapeGitHubProperty(value string) string {
+	return githubPropertyReplacer.Replace(value)
 }
 
-func countLines(content []byte) int {
-	if len(content) == 0 {
-		return 0
+func escapeGitHubData(value string) string {
+	return githubDataReplacer.Replace(value)
+}
+
+func inspectFile(path string, buf []byte) (int, bool, error) {
+	file, err := os.Open(path)
+	if err != nil {
+		return 0, false, err
+	}
+	defer file.Close()
+
+	return inspectReader(file, buf)
+}
+
+func inspectReader(r io.Reader, buf []byte) (int, bool, error) {
+	if len(buf) == 0 {
+		buf = make([]byte, readBufferSize)
 	}
 
-	lines := bytes.Count(content, []byte{'\n'})
-	if content[len(content)-1] != '\n' {
+	lines := 0
+	totalBytes := int64(0)
+	var lastByte byte
+
+	sampleRead := 0
+	suspicious := 0
+	sampleChecked := false
+
+	for {
+		n, err := r.Read(buf)
+		if n > 0 {
+			chunk := buf[:n]
+
+			if !sampleChecked {
+				remaining := binarySampleLimit - sampleRead
+				take := len(chunk)
+				if take > remaining {
+					take = remaining
+				}
+				for _, value := range chunk[:take] {
+					if value == 0 {
+						return 0, true, nil
+					}
+					isControl := (value >= 1 && value <= 8) || value == 11 || value == 12 || (value >= 14 && value <= 31)
+					if isControl {
+						suspicious++
+					}
+				}
+				sampleRead += take
+				if sampleRead >= binarySampleLimit {
+					sampleChecked = true
+					if float64(suspicious)/float64(sampleRead) > 0.3 {
+						return 0, true, nil
+					}
+				}
+			}
+
+			lines += bytes.Count(chunk, []byte{'\n'})
+			totalBytes += int64(n)
+			lastByte = chunk[n-1]
+		}
+
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return 0, false, err
+		}
+	}
+
+	if !sampleChecked && sampleRead > 0 && float64(suspicious)/float64(sampleRead) > 0.3 {
+		return 0, true, nil
+	}
+
+	if totalBytes > 0 && lastByte != '\n' {
 		lines++
 	}
-	return lines
+
+	return lines, false, nil
 }
