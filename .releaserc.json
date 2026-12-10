@@ -1,0 +1,34 @@
+{
+  "branches": ["main"],
+  "plugins": [
+    [
+      "@semantic-release/commit-analyzer",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    [
+      "@semantic-release/release-notes-generator",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "npm run build:file-line-audit:unix && npm run plugins:pack -- --version ${nextRelease.version} && npm run plugins:check"
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          {
+            "path": "agentweave-dist.tar.gz",
+            "name": "agentweave-dist.tar.gz"
+          }
+        ]
+      }
+    ]
+  ]
+}

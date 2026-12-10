@@ -8,16 +8,21 @@
     "test": "go -C packages/file-line-audit test ./...",
     "go:fmt": "gofmt -w packages/file-line-audit",
     "go:check": "node -e \"const {execFileSync}=require('node:child_process');const out=execFileSync('gofmt',['-l','packages/file-line-audit'],{encoding:'utf8'}).trim();if(out){console.error('Unformatted Go files:\\n'+out);process.exit(1)}\" && go -C packages/file-line-audit vet ./...",
+    "plugins:check:binaries": "node -e \"const fs=require('node:fs');const path=require('node:path');const dir='agentweave/skills/file-line-audit/scripts';const bins=['line-audit-windows-amd64.exe','line-audit-linux-amd64','line-audit-linux-arm64','line-audit-darwin-amd64','line-audit-darwin-arm64'];const missing=bins.filter(b=>{try{return fs.statSync(path.join(dir,b)).size===0}catch{return true}});if(missing.length){console.error('Missing or empty file-line-audit binaries:\\n'+missing.join('\\n'));process.exit(1)}\"",
     "plugins:build": "agentweave-core build",
-    "plugins:pack": "agentweave-core build --pack",
-    "plugins:check": "agentweave-install ./agentweave-dist.tar.gz -t codex,claude,cursor,antigravity --dry-run --json",
+    "plugins:pack": "npm run plugins:check:binaries && agentweave-core build --pack",
+    "plugins:check": "npm run plugins:check:binaries && agentweave-install ./agentweave-dist.tar.gz -t codex,claude,cursor,antigravity --dry-run --json",
     "plugins:check:dir": "agentweave-install ./dist -t codex,claude,cursor,antigravity --dry-run --json",
-    "line:audit": "go -C packages/file-line-audit run ./cmd/line-audit",
+    "line:audit": "node -e \"const {spawnSync}=require('node:child_process');const root=process.env.INIT_CWD||process.cwd();const r=spawnSync('go',['-C','packages/file-line-audit','run','./cmd/line-audit','--root',root,...process.argv.slice(1)],{stdio:'inherit'});process.exit(r.status??1)\" --",
     "build:file-line-audit": "powershell -ExecutionPolicy Bypass -File ./packages/file-line-audit/scripts/build-skill.ps1",
-    "build:file-line-audit:unix": "bash ./packages/file-line-audit/scripts/build-skill.sh"
+    "build:file-line-audit:unix": "bash ./packages/file-line-audit/scripts/build-skill.sh",
+    "release": "semantic-release"
   },
   "devDependencies": {
     "@agentweave/core": "^0.2.0",
-    "@agentweave/install": "^0.2.0"
+    "@agentweave/install": "^0.2.0",
+    "@semantic-release/exec": "^7.1.0",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
+    "semantic-release": "^25.0.9"
   }
 }
