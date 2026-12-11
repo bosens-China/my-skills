@@ -13,7 +13,7 @@ description: "Create, rewrite, polish, and proofread Chinese articles, technical
 
 1. 明确文章类型（技术复盘、方案演进、教程、文档）与目标读者。
 2. 写技术文章、博客或需要贴近作者风格时，读取 [个人写作风格与范例](./references/style-and-examples.md)。
-3. 按需参考 [中文排版与校对速查](./references/formatting-rules.md)；编写整套软件手册或知识库时再读 [文档体系与命名](./references/doc-structure.md)。
+3. 按需参考 [中文排版与校对速查](./references/formatting-rules.md)；项目文档默认不搭建 Rspress、VitePress 等文档站（优先用精简 `README.md` 与 `SKILL.md`），仅在用户明确要求编写整套软件手册或知识库时再读 [文档体系与命名](./references/doc-structure.md)。
 4. 先立骨架再展开：用真实场景或问题切入，讲清方案取舍与收益，结尾克制务实。
 
 ### 2. 润色与校对模式

@@ -32,7 +32,7 @@ description: "Apply Yliu's product development practices when creating or changi
 ## 按需读取规范
 
 - 涉及目标用户、设备与主题、跨平台差异、项目初始化、端口、包管理、Monorepo、Git hook、`.gitattributes`、主力技术栈或社区选型时，读取 [project-and-architecture.md](references/project-and-architecture.md)。
-- 涉及 TypeScript、修改范围、代码清理、注释、Hook/Composable/组件抽象、目录组织或 README 时，读取 [implementation-practices.md](references/implementation-practices.md)。
+- 涉及 TypeScript、修改范围、代码清理、注释、Hook/Composable/组件抽象、目录组织或 README/文档形态时，读取 [implementation-practices.md](references/implementation-practices.md)。
 - 涉及接口、请求、TanStack 生态、路由、Loading、错误反馈、危险操作或组件库/原子化样式时，读取 [requests-routing-and-ui.md](references/requests-routing-and-ui.md)。
 - 涉及数据库、ORM、数据验证、统一响应、OpenAPI/Swagger、时间、环境变量、后端日志或生产编排时，读取 [backend-data-and-runtime.md](references/backend-data-and-runtime.md)。
 - 涉及测试存放、测试框架、用例取舍、测试耗时优化、Lint、格式化、构建或验证时，读取 [testing-and-validation.md](references/testing-and-validation.md)。
@@ -47,3 +47,4 @@ description: "Apply Yliu's product development practices when creating or changi
 - 页面只管理自己的请求，核心定位状态优先放 URL。
 - 请求失败必进错误流；Loading 优先局部大于全局，清晰反映各区块状态。
 - 不加未要求的功能或假想抽象；只测重要稳定的行为，并持续控制测试耗时。
+- 默认不引入 Rspress、VitePress、Docusaurus 等文档站框架，优先用精简 `README.md`、`SKILL.md` 和 `docs/PRD.md` 替代。
