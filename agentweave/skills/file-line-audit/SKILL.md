@@ -1,6 +1,6 @@
 ---
 name: file-line-audit
-description: Audit oversized source files in a repository for both interactive reviews and CI gates. Supports intuitive directory/file targets with extension filters, advanced include globs, .gitignore + extra exclude rules, JSON config files, and markdown/json/github outputs with optional non-zero CI exit codes. Use when asked to find long files, review file-length distribution, identify split/refactor candidates, analyze technical debt, or set up a CI file-length check (扫描超长文件、统计代码行数、找大文件拆分、配置 CI 行数卡点).
+description: Audit oversized source files in a repository for interactive reviews, post-change / pre-commit self-checks, and CI gates. Supports intuitive directory/file targets with extension filters, advanced include globs, .gitignore + extra exclude rules, JSON config files, and markdown/json/github outputs with optional non-zero CI exit codes. Use after completing a development stage or larger code changes, before committing, or when asked to find long files, review file-length distribution, identify split/refactor candidates, analyze technical debt, or set up a CI file-length check (阶段完成/提交前检查变更文件行数、扫描超长文件、统计代码行数、找大文件拆分、配置 CI 行数卡点).
 license: MIT
 compatibility: Requires a bundled binary from scripts/ matching the host OS and CPU architecture (Windows amd64, Linux amd64, Linux arm64, macOS amd64, macOS arm64). Does not require git to be installed.
 metadata:
@@ -54,6 +54,9 @@ chmod +x <bin>
 
 # 复用项目配置文件，但临时只查单个子目录
 <bin> --config .line-audit.json src/auth
+
+# 阶段完成或提交前自查：仅检查本次新增/修改的非测试源码文件（400 行提醒线，不动历史老文件）
+<bin> src/a.ts src/b.tsx --threshold 400 --exclude "*.test.*" --exclude "*.spec.*"
 ```
 
 ### CI 卡点用法

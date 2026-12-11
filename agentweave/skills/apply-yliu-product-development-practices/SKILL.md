@@ -1,6 +1,6 @@
 ---
 name: apply-yliu-product-development-practices
-description: "Apply Yliu's product development practices when creating or changing applications across product clarification, project setup, architecture, frontend (React/Vue 3/Vite/TanStack/shadcn), backend (Hono/Node), data, UI, testing (Vitest), deployment, and validation. Use for new projects and incremental work in existing projects (新建项目、产品开发、技术选型、前后端实现、页面交互、测试与验证)."
+description: "Apply Yliu's product development practices when creating or changing applications across product clarification, project setup, architecture, frontend (React/Vue 3/Vite/TanStack/shadcn), backend (Hono/Node), data, UI, testing (Vitest), deployment, and validation. Use for new projects, feature development, refactoring, and incremental work in existing projects (新建项目、产品开发、功能开发、代码重构、技术选型、前后端实现、页面交互、测试与验证)."
 ---
 
 # Apply Yliu Product Development Practices

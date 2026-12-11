@@ -49,4 +49,4 @@ description: Analyze uncommitted Git changes, organize them into minimal atomic 
 
 ## 结果回报
 
-仅按实际命令结果回报：列出每条提交的短 hash、提交信息、验证情况（或跳过原因）与剩余未提交更改；若已推送，说明远程、分支和同步结果。
+仅按实际命令结果回报：列出每条提交的短 hash、提交信息、验证情况（或跳过原因）与剩余未提交更改；若已推送，说明远程、分支和同步结果，并附上脱敏后的远程仓库可点击网页链接（如将 `git@github.com:owner/repo.git` 或 `https://github.com/owner/repo.git` 转为 `https://github.com/owner/repo`，推送非默认分支时可附带分支或对比链接；绝不打印 URL 中的用户名或 Token）。

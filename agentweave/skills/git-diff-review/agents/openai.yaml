@@ -1,0 +1,4 @@
+interface:
+  display_name: "Git Diff Review"
+  short_description: "Delegate a read-only subagent to review uncommitted Git changes before committing"
+  default_prompt: "Use $git-diff-review to dispatch a read-only subagent to inspect all uncommitted Git changes and report any bugs, security risks, or regressions before committing."

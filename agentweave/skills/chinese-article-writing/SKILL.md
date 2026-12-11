@@ -1,11 +1,11 @@
 ---
 name: chinese-article-writing
-description: "Create, rewrite, polish, and proofread Chinese articles, technical blogs, documentation, and technical talks. Enforces clean Chinese typography, terminology consistency, natural human prose without AI cliches, and structured engineering storytelling. Use when asked to write or polish Chinese technical articles, fix tone inconsistency, proofread typos/punctuation/spacing, or organize documentation (写技术文章、润色中文博客、校对错别字和排版、统一术语与语气、去 AI 味)."
+description: "Create, rewrite, polish, and proofread Chinese articles, technical blogs, documentation, READMEs, technical talks, and product/UI copy (messages, prompts, error/status notices). Enforces clean Chinese typography, terminology consistency, natural human prose without AI cliches, and clear tone. Use when writing or polishing Chinese technical content, documentation, or UI/CLI copy and messages, fixing tone inconsistency, or proofreading typos/punctuation/spacing — not for product requirement lifecycle or PRD planning management (写技术文章、润色中文博客、校对错别字和排版、统一术语与语气、去 AI 味、润色中文界面文案/提示/message)."
 ---
 
 # 中文文章书写助手
 
-用于创作、重写、润色与校对中文技术文章、博客、技术分享和文档。按任务读取对应参考文件，不要默认加载全部 references。
+用于创作、重写、润色与校对中文技术文章、博客、技术分享、说明文档，以及产品界面文案、交互提示和错误/状态 message。按任务读取对应参考文件，不要默认加载全部 references。
 
 ## 两种工作模式
 
