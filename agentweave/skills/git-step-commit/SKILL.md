@@ -46,7 +46,8 @@ description: Analyze uncommitted Git changes, organize them into minimal atomic 
 - 仅要求推送时，不得自动暂存、提交或 stash 未提交更改；若阻碍安全同步则停止说明。
 - 远端已有同名分支时先 `git pull --rebase` 再 `git push`；尚无远端分支时用 `git push -u`。一次重试仍被拒绝即停止，绝不默认强推。
 - rebase 冲突时保留现场立即停止，交给用户决定；绝不用 `abort`、`reset --hard` 或 `checkout` 绕过冲突。
+- **同步远程仓库元信息（推送后按需检查）**：推送到 GitHub 等托管仓库且具备可用工具（如已登录的 `gh` CLI 或等效工具）时，检查仓库的 **描述（description）、主页 URL（homepage）与关键词（topics）**；若为空或与项目最新定位/配置明显不符（参考 `README.md`、`package.json`、`plugin.json` 等），顺手补全或修订。没有明确对外主页时不要硬填 URL；工具不可用、未登录或无写权限时跳过，不影响推送成功。
 
 ## 结果回报
 
-仅按实际命令结果回报：列出每条提交的短 hash、提交信息、验证情况（或跳过原因）与剩余未提交更改；若已推送，说明远程、分支和同步结果，并附上脱敏后的远程仓库可点击网页链接（如将 `git@github.com:owner/repo.git` 或 `https://github.com/owner/repo.git` 转为 `https://github.com/owner/repo`，推送非默认分支时可附带分支或对比链接；绝不打印 URL 中的用户名或 Token）。
+仅按实际命令结果回报：列出每条提交的短 hash、提交信息、验证情况（或跳过原因）与剩余未提交更改；若已推送，说明远程、分支和同步结果，附上脱敏后的远程仓库可点击网页链接（如将 `git@github.com:owner/repo.git` 或 `https://github.com/owner/repo.git` 转为 `https://github.com/owner/repo`，推送非默认分支时可附带分支或对比链接；绝不打印 URL 中的用户名或 Token），若同步更新了仓库描述、主页 URL 或关键词也一并简短列出。
