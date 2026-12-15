@@ -20,7 +20,7 @@
 
 本仓库通过 **GitHub Releases** 分发包含跨平台二进制产物的标准归档（`agentweave-dist.tar.gz`），无需本地安装 `git` 或 Go 编译环境。
 
-一键安装到本机已检测到的全部平台（Codex / Claude Code / Cursor / Antigravity）：
+一键安装到本机已检测到的全部平台（Codex / Claude Code / Cursor / Antigravity / Pi）：
 
 ```sh
 npx @agentweave/install bosens-China/my-skills --all -y
@@ -32,10 +32,10 @@ npx @agentweave/install bosens-China/my-skills --all -y
 npx @agentweave/install bosens-China/my-skills -t codex,cursor,antigravity -y
 ```
 
-安装指定的 Release 版本（如 `v0.3.0`）：
+安装指定的 Release 版本（如 `v0.4.0`）：
 
 ```sh
-npx @agentweave/install bosens-China/my-skills --release --ref v0.3.0 --all -y
+npx @agentweave/install bosens-China/my-skills --release --ref v0.4.0 --all -y
 ```
 
 ## 协议

@@ -1,7 +1,7 @@
-<!-- agentweave:cursor
+---
 description: "Connect Yliu's independent skills into a cohesive product workflow: PRD planning, development practices, stage/pre-commit line audits and subagent diff review, Chinese writing & UI copy polish, and atomic commits."
 alwaysApply: true
--->
+---
 
 # Yliu 插件技能协同流程
 

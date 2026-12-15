@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="yliu-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="55%" stop-color="#1E1B4B" />
+      <stop offset="100%" stop-color="#1E293B" />
+    </linearGradient>
+    <radialGradient id="yliu-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(46 16) rotate(135) scale(42)">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32" />
+      <stop offset="60%" stop-color="#6366F1" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="yliu-ink" x1="10" y1="18" x2="54" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E2E8F0" />
+    </linearGradient>
+    <linearGradient id="yliu-accent" x1="28" y1="16" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#818CF8" />
+    </linearGradient>
+  </defs>
+
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#yliu-bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#yliu-glow)" />
+  <rect x="3" y="3" width="58" height="58" rx="14" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" />
+
+  <!-- Subtle accent bar under "liu" -->
+  <path
+    d="M28 45.5 H53"
+    stroke="url(#yliu-accent)"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-opacity="0.85"
+  />
+
+  <!-- Geometric "yliu" wordmark (font-independent) -->
+  <!-- y -->
+  <path
+    d="M11 26 L17.3 38 M22 26 L14 46.5"
+    stroke="url(#yliu-ink)"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- l -->
+  <path
+    d="M28 18.5 V39.5"
+    stroke="url(#yliu-ink)"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <!-- i stem -->
+  <path
+    d="M35 26.5 V39.5"
+    stroke="url(#yliu-ink)"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <!-- i dot (accent) -->
+  <circle cx="35" cy="19.5" r="2.2" fill="url(#yliu-accent)" />
+  <!-- u -->
+  <path
+    d="M42 26.5 V34.6 C42 37.8 44.3 39.7 47.4 39.7 C50.5 39.7 53 37.8 53 34.6 V26.5 M53 34.6 V39.5"
+    stroke="url(#yliu-ink)"
+    stroke-width="3.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

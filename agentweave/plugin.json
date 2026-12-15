@@ -9,6 +9,7 @@
   "homepage": "https://github.com/bosens-China/my-skills",
   "repository": "https://github.com/bosens-China/my-skills",
   "license": "MIT",
+  "logo": "./logo.svg",
   "keywords": [
     "agent-skills",
     "development",
