@@ -1,18 +1,19 @@
 ---
 name: git-diff-review
-description: Delegate a focused, read-only subagent review of uncommitted Git changes (staged, unstaged, and untracked files) after finishing a development stage or before committing. Checks logic bugs, edge cases, security/secret leaks, unintended files, regressions, and leftover debug code, then reports prioritized findings without modifying files. Use after completing implementation, before committing, or when asked to review uncommitted Git changes with a subagent (审查未提交代码、提交前审查、派子智能体检查改动、检查未提交的 git 变更).
+description: Delegate a focused, read-only subagent review of uncommitted Git changes (staged, unstaged, and untracked files) right before committing or when explicitly requested. Checks logic bugs, edge cases, security/secret leaks, unintended files, regressions, and leftover debug code, then reports prioritized findings without modifying files. Do NOT trigger automatically after routine code edits or finishing implementation; only use as a pre-commit gate when the user asks to commit changes, or when explicitly asked to review uncommitted Git changes with a subagent (提交前审查、审查未提交代码、派子智能体检查改动、检查未提交的 git 变更).
 ---
 
 # Git Diff Review
 
-开发阶段完成或准备提交前，通过独立的只读子智能体（Subagent）审查当前仓库的未提交 Git 改动，只做高价值问题汇报，不擅自改写代码。
+准备提交代码前（或用户明确要求审查未提交改动时），通过独立的只读子智能体（Subagent）审查当前仓库的未提交 Git 改动，只做高价值问题汇报，不擅自改写代码。
 
 ## 核心原则
 
-1. **优先派只读 Subagent 审查**：将审查任务委派给独立的只读子智能体（具备读文件与查看 diff 能力、不修改工作区），避免编码主上下文的惯性盲区。若当前运行环境不提供 Subagent 工具，则显式切换为独立审查视角执行同等检查并说明。
-2. **只审查、不擅自修改**：审查阶段只输出问题与修复建议；除非用户明确要求，不在审查流程中直接改写源码或执行提交。
-3. **不只看 diff，看关联上下文**：对关键改动必须读取周围实现、调用方或配置，确认没有破坏既有契约。
-4. **少而准，不吹毛求疵**：只报真实缺陷、明确风险或遗漏项，不纠结纯主观风格偏好。
+1. **仅在提交前或显式请求时触发**：只在用户要求提交代码（作为提交前检查）或明确要求审查未提交改动时调用；不要在日常改完代码、修完问题或开发阶段结束时自动触发。
+2. **优先派只读 Subagent 审查**：将审查任务委派给独立的只读子智能体（具备读文件与查看 diff 能力、不修改工作区），避免编码主上下文的惯性盲区。若当前运行环境不提供 Subagent 工具，则显式切换为独立审查视角执行同等检查并说明。
+3. **只审查、不擅自修改**：审查阶段只输出问题与修复建议；除非用户明确要求，不在审查流程中直接改写源码或执行提交。
+4. **不只看 diff，看关联上下文**：对关键改动必须读取周围实现、调用方或配置，确认没有破坏既有契约。
+5. **少而准，不吹毛求疵**：只报真实缺陷、明确风险或遗漏项，不纠结纯主观风格偏好。
 
 ## 审查流程
 
@@ -27,3 +28,4 @@ description: Delegate a focused, read-only subagent review of uncommitted Git ch
    - **结论**：直接给出 `可提交`、`建议先修再提` 或 `存在阻塞问题`。
    - **问题清单**（按 `严重 / 中等 / 提示` 排序）：每条仅包含 `文件路径 + 行号`、`具体问题与触发场景`、`最小修复建议`。
    - **无问题时**：直接说明已检查的范围与未发现阻塞问题，不硬凑建议。
+   - **提交流程衔接**：若本次审查由用户要求提交代码触发，结论为 `可提交` 时直接继续后续提交流程；若为 `建议先修再提` 或 `存在阻塞问题`，暂停提交并等待修复或用户确认。
