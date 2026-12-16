@@ -46,5 +46,6 @@ description: "Apply Yliu's product development practices when creating or changi
 - 主力方向为 TS 全栈（pnpm + React / Vue 3 + Hono + Vite），同构项目优先复用类型与校验。
 - 页面只管理自己的请求，核心定位状态优先放 URL。
 - 请求失败必进错误流；Loading 优先局部大于全局，清晰反映各区块状态。
+- 单个目录直接文件超过 6 个时，考虑新建子目录并按工程最佳实践归类，不继续平铺（细则见 `implementation-practices.md`）。
 - 不加未要求的功能或假想抽象；只测重要稳定的行为，并持续控制测试耗时。
 - 默认不引入 Rspress、VitePress、Docusaurus 等文档站框架，优先用精简 `README.md`、`SKILL.md` 和 `docs/PRD.md` 替代。
