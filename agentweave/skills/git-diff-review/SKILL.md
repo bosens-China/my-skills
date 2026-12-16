@@ -1,6 +1,6 @@
 ---
 name: git-diff-review
-description: Delegate a focused, read-only subagent review of uncommitted Git changes (staged, unstaged, and untracked files) right before committing or when explicitly requested. Checks logic bugs, edge cases, security/secret leaks, unintended files, regressions, and leftover debug code, then reports prioritized findings without modifying files. Do NOT trigger automatically after routine code edits or finishing implementation; only use as a pre-commit gate when the user asks to commit changes, or when explicitly asked to review uncommitted Git changes with a subagent (提交前审查、审查未提交代码、派子智能体检查改动、检查未提交的 git 变更).
+description: Delegate a focused, read-only subagent review of uncommitted Git changes (staged, unstaged, and untracked files) right before committing or when explicitly requested. Checks logic bugs, edge cases, security/secret leaks, unintended files, regressions, and leftover debug code, then reports prioritized findings without modifying files. Do NOT trigger automatically after routine code edits or finishing implementation, and skip when the changes were already reviewed with no code changes since, or when there are no actual code changes (docs/comments/trivial config only); only use as a pre-commit gate when the user asks to commit changes with unreviewed code changes, or when explicitly asked to review uncommitted Git changes with a subagent (提交前审查、审查未提交代码、派子智能体检查改动、检查未提交的 git 变更).
 ---
 
 # Git Diff Review
@@ -10,10 +10,11 @@ description: Delegate a focused, read-only subagent review of uncommitted Git ch
 ## 核心原则
 
 1. **仅在提交前或显式请求时触发**：只在用户要求提交代码（作为提交前检查）或明确要求审查未提交改动时调用；不要在日常改完代码、修完问题或开发阶段结束时自动触发。
-2. **优先派只读 Subagent 审查**：将审查任务委派给独立的只读子智能体（具备读文件与查看 diff 能力、不修改工作区），避免编码主上下文的惯性盲区。若当前运行环境不提供 Subagent 工具，则显式切换为独立审查视角执行同等检查并说明。
-3. **只审查、不擅自修改**：审查阶段只输出问题与修复建议；除非用户明确要求，不在审查流程中直接改写源码或执行提交。
-4. **不只看 diff，看关联上下文**：对关键改动必须读取周围实现、调用方或配置，确认没有破坏既有契约。
-5. **少而准，不吹毛求疵**：只报真实缺陷、明确风险或遗漏项，不纠结纯主观风格偏好。
+2. **已审查或无实际代码改动时跳过**：若本轮对话中已对当前改动完成审查且之后没有新的代码改动，或待提交内容没有实际代码改动（纯文档、注释、极小配置调整，或只是整理提交），直接进入提交，不重复审查；用户明确要求再次审查时除外。审查后又有新的代码改动，只需复审增量部分。
+3. **优先派只读 Subagent 审查**：将审查任务委派给独立的只读子智能体（具备读文件与查看 diff 能力、不修改工作区），避免编码主上下文的惯性盲区。若当前运行环境不提供 Subagent 工具，则显式切换为独立审查视角执行同等检查并说明。
+4. **只审查、不擅自修改**：审查阶段只输出问题与修复建议；除非用户明确要求，不在审查流程中直接改写源码或执行提交。
+5. **不只看 diff，看关联上下文**：对关键改动必须读取周围实现、调用方或配置，确认没有破坏既有契约。
+6. **少而准，不吹毛求疵**：只报真实缺陷、明确风险或遗漏项，不纠结纯主观风格偏好。
 
 ## 审查流程
 
