@@ -8,7 +8,8 @@
 - `agentweave/skills/` 保存尽量通用的 Agent Skills；Codex 专属展示信息放在对应技能目录的 `agents/openai.yaml` 中（构建到非 Codex 平台时自动排除）。
 - `agentweave/.codex/plugin.json` 仅补充 Codex 专属的 `interface` 增强字段，构建时自动深度合并。
 - `packages/file-line-audit/` 保存 Go 源码；跨平台二进制在本地构建或 CI 阶段编译到 `agentweave/skills/file-line-audit/scripts/`（已被 `.gitignore` 忽略）。
-- `agentweave.config.ts` 配置构建输出到 `dist/`，通过 `agentweave-core build --pack` 生成标准 `agentweave-dist.tar.gz` 供 `@agentweave/install` 消费安装。
+- `agentweave.config.ts` 配置构建输出到 `dist/` 与多仓库聚合 `imports`（如聚合 `bosens-China/tc39-atlas` 中的 `modernize-ecmascript`），通过 `agentweave-core build --pack` 生成标准 `agentweave-dist.tar.gz` 供 `@agentweave/install` 消费安装。
+- `agentweave-lock.json` 锁定远程聚合上游的精确提交与摘要，必须提交到 Git 以确保本地与 CI 构建结果可复现；本机跨仓联调可使用已被 `.gitignore` 忽略的 `agentweave.local.ts`。
 
 ## 本地构建与预览
 
@@ -22,6 +23,9 @@ npm run plugins:pack
 
 # 3. 校验归档是否可正常安装到全部平台
 npm run plugins:check
+
+# 按需：刷新远程聚合上游（如 tc39-atlas）并更新 agentweave-lock.json
+npm run plugins:update
 ```
 
 ## 自动发布方式（semantic-release）

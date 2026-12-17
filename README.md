@@ -13,6 +13,7 @@
 | [git-diff-review](./agentweave/skills/git-diff-review/)                                                   | 提交代码前或按需派只读子智能体审查未提交的 Git 改动，分级汇报 Bug、安全与回归风险。         |
 | [git-step-commit](./agentweave/skills/git-step-commit/)                                                   | 分析未提交更改并按意图分组原子提交，默认直提省上下文，支持全局/项目偏好与按需审查。        |
 | [manage-prd-docs](./agentweave/skills/manage-prd-docs/)                                                   | 讨论需求时克制追问去歧义，按现行/计划/进行中三层自动分类、维护 AI 交接进度并按语义拆分超长 PRD。 |
+| [modernize-ecmascript](https://github.com/bosens-China/tc39-atlas/tree/main/.agents/skills/modernize-ecmascript) | 结合真实解析器、转换器与输出目标，安全采用现代 ECMAScript 语法并查询 TC39 提案（构建期聚合自 `tc39-atlas`）。 |
 | [publish-npm-packages](./agentweave/skills/publish-npm-packages/)                                         | 配置符合当前 npm OIDC 政策的单包、组织包与 monorepo 安全发布流程。                         |
 | [spug-push](./agentweave/skills/spug-push/)                                                               | 编写 Spug 推送助手接入代码，覆盖短信/邮件验证码、模板告警、多通道直推与状态/历史查询。     |
 
