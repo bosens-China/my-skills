@@ -1,7 +1,8 @@
 {
   "name": "yliu-skills",
   "displayName": "Yliu Skills",
-  "description": "Yliu's reusable product development, Chinese technical writing, npm publishing, PRD, Git, and engineering workflow skills.",
+  "agentweave": ">=0.5.0",
+  "description": "Yliu's reusable product development, modern ECMAScript, Chinese technical writing, npm publishing, PRD, Git, and engineering workflow skills.",
   "author": {
     "name": "Yliu",
     "url": "https://github.com/bosens-China"
@@ -13,6 +14,7 @@
   "keywords": [
     "agent-skills",
     "development",
+    "ecmascript",
     "writing",
     "workflow"
   ],

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "imports": {
+    "github:bosens-China/tc39-atlas?skills=modernize-ecmascript": {
+      "source": "bosens-China/tc39-atlas",
+      "requested": "HEAD",
+      "channel": "git",
+      "resolvedRef": "HEAD",
+      "commit": "c92b8c33f67f68ca3ee199097526fcca0ebb3fe4",
+      "integrity": "sha256-3bf921f6d32cdedfcd1f63bf67fa340fcd01e6e566919a9e9e85d542d8e8da82"
+    }
+  }
+}

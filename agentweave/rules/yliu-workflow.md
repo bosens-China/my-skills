@@ -1,5 +1,5 @@
 ---
-description: "Connect Yliu's independent skills into a cohesive product workflow: PRD planning, development practices, stage line audits, Chinese writing & UI copy polish, pre-commit subagent diff review, and atomic commits."
+description: "Connect Yliu's independent skills into a cohesive product workflow: PRD planning, development practices with modern ECMAScript assistance, stage line audits, Chinese writing & UI copy polish, pre-commit subagent diff review, and atomic commits."
 alwaysApply: true
 ---
 
@@ -9,8 +9,11 @@ alwaysApply: true
 
 1. **产品规划与需求管理 → `manage-prd-docs`**
    - 讨论、澄清、记录、推进或收口产品需求时，先加载 `manage-prd-docs` 消除关键歧义，按现行 / 计划 / 进行中三层落盘，并在开发过程中同步维护 `TODO.md`，全部验收通过后自动收口。
-2. **产品与代码实现 → `apply-yliu-product-development-practices`（必须加载）**
-   - 执行应用/产品研发（新建项目、初始化、技术选型、功能开发、重构、前后端实现、页面交互、测试与交付验证）时必须主动加载，与 `manage-prd-docs` 配合推进需求落地。
+2. **产品与代码实现 → `apply-yliu-product-development-practices`（必须加载） + `modernize-ecmascript`（JS/TS 运行时代码配合）**
+   - 执行应用/产品研发（新建项目、初始化、技术选型、功能开发、重构、前后端实现、页面交互、测试与交付验证）时必须主动加载 `apply-yliu-product-development-practices`，与 `manage-prd-docs` 配合推进需求落地。
+   - **JS/TS 现代化写法**：编写或修改 JavaScript / TypeScript **运行时代码**（以及用户指定 ES 版本、运行环境、询问提案兼容性或要求现代化重构）时，主动配合 `modernize-ecmascript`，基于项目真实的解析器、转换器与输出目标，智能采用更简洁、意图更清晰的安全现代语法。
+     - 仅改动纯类型定义（`type` / `interface` / `.d.ts`）或非 JS/TS 代码时不必触发；
+     - 日常开发只作用在本次新写或正在修改的区域，不借机顺手重构无关老代码；工具链或运行目标不明确时静默沿用项目既有写法，不擅自加 polyfill 或改构建目标。
    - **底线**：用户本次明确要求 > 项目已稳定使用的既有方案 > 技能默认做法（旧项目不擅自做无关全仓迁移）；优先复用与最简方案；按风险验证并如实汇报已验证和未验证部分。
 3. **阶段收尾自查与中文文案 → `file-line-audit` / `chinese-article-writing`**
    - 完成一个开发阶段、较大功能改动或准备提交代码前（纯文档或极小改动可跳过）：
