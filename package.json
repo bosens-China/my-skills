@@ -10,6 +10,7 @@
     "go:check": "node -e \"const {execFileSync}=require('node:child_process');const out=execFileSync('gofmt',['-l','packages/file-line-audit'],{encoding:'utf8'}).trim();if(out){console.error('Unformatted Go files:\\n'+out);process.exit(1)}\" && go -C packages/file-line-audit vet ./...",
     "plugins:check:binaries": "node -e \"const fs=require('node:fs');const path=require('node:path');const dir='agentweave/skills/file-line-audit/scripts';const bins=['line-audit-windows-amd64.exe','line-audit-linux-amd64','line-audit-linux-arm64','line-audit-darwin-amd64','line-audit-darwin-arm64'];const missing=bins.filter(b=>{try{return fs.statSync(path.join(dir,b)).size===0}catch{return true}});if(missing.length){console.error('Missing or empty file-line-audit binaries:\\n'+missing.join('\\n'));process.exit(1)}\"",
     "plugins:build": "agentweave-core build",
+    "plugins:update": "agentweave-core update",
     "plugins:pack": "npm run plugins:check:binaries && agentweave-core build --pack",
     "plugins:check": "npm run plugins:check:binaries && agentweave-install ./agentweave-dist.tar.gz -t codex,claude,cursor,antigravity,pi --dry-run --json",
     "plugins:check:dir": "agentweave-install ./dist -t codex,claude,cursor,antigravity,pi --dry-run --json",
@@ -19,7 +20,7 @@
     "release": "semantic-release"
   },
   "devDependencies": {
-    "@agentweave/core": "^0.4.0",
+    "@agentweave/core": "^0.5.0",
     "@agentweave/install": "^0.5.0",
     "@semantic-release/exec": "^7.1.0",
     "conventional-changelog-conventionalcommits": "^9.3.1",

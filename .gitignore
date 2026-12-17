@@ -1,6 +1,7 @@
 .codegraph/
 node_modules/
 dist/
+agentweave.local.ts
 agentweave-dist.tar.gz
 *.agentweave.tar.gz
 agentweave/skills/file-line-audit/scripts/line-audit-*
