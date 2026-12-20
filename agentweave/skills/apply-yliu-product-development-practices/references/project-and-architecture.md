@@ -36,6 +36,26 @@
 - 为旧项目新增或修改换行规则时，先检查它会影响哪些已跟踪文件。除非用户明确要求，不要顺手对全仓库执行换行归一化；确实需要时，将机械性换行改动与功能改动分开。
 - 新建或托管在 GitHub 的个人项目仓库，默认将 PR 合并策略设为仅启用 **Rebase 变基合并**（关闭 Merge commit 与 Squash merge），保持线性提交历史；多人协作的已有仓库不擅自修改，按需提醒。
 
+## 版本管理与 PR 发版
+
+- **适用范围**：面向有版本号概念的产品或项目（如开源工具、插件、npm 包、CLI、GitHub Release 产物等），默认接入自动化版本管理与 PR 发版流程。没有版本概念的内部服务不强加此流程；旧项目已稳定使用 Changesets、`semantic-release` 等方案时继续沿用，不擅自迁移。
+- **默认采用 `release-please`（提交前缀算版本 + Release PR 发版）**：
+  - 使用 `googleapis/release-please-action`，按 Conventional Commits 提交前缀自动计算新版本号，将版本号与 `CHANGELOG.md` 写回仓库并维护对应的 **Release PR**：
+    - `fix:`（及按配置纳入的 `perf:`）→ **补丁版（Patch）**，如 `1.2.3` → `1.2.4`；
+    - `feat:` → **次版本（Minor）**，如 `1.2.3` → `1.3.0`；
+    - `feat!:` / `fix!:` 或提交正文含 `BREAKING CHANGE:` → **主/大版本（Major）**，如 `1.2.3` → `2.0.0`（注意：`0.x` 阶段若启用了 `bump-minor-pre-major` / `bump-patch-for-minor-pre-major`，`feat!:` 会升次版本、`feat:` 会升补丁版，正式升 `1.0.0` 前需知晓该配置影响）；
+    - `docs:` / `chore:` / `refactor:` / `test:` / `ci:` / `style:` / `build:` → **默认不触发新版本**。
+  - **破坏性变更与面向用户的核心改动必须用对前缀**：删除/改名公开 API、调整不兼容配置或 CLI 参数等破坏性改动必须显式加 `!` 或 `BREAKING CHANGE:`；以规则/Skill/模板本身作为发布产物的仓库，修改生效能力时也应使用 `feat:` / `fix:` 而非 `docs:`，避免漏发版或升错版本。
+  - **通过合并 Release PR 触发发版**：合并 Release PR 后，由 `release-please` 自动打 Git Tag 并创建 GitHub Release；下游发布任务（如 npm OIDC 发包、插件打包上传、构建产物附加到 Release）应放在**同一个 workflow** 中，依据 `release-please` step 的 `release_created` / `tag_name` outputs 条件触发，避免默认 `GITHUB_TOKEN` 无法触发二次 workflow。
+- **区分单包仓库与 Monorepo**：
+  - **单包 / 单产物仓库**：维护根目录单一版本（`release-please-config.json` 中配置 `"."`）与单一 Release PR。
+  - **Monorepo（如 `pnpm workspace`）**：在 `release-please-config.json` 与 `.release-please-manifest.json` 中按子包路径逐一声明可发布包，按业务需要选择各包独立版本或配置联动插件（如 `linked-versions`），确保只为有实质改动的包升版发版，不把未改动包一并误升版本。
+- **默认杜绝 `github-actions[bot]` Release PR 产生 `Action required` 过期红叉**：
+  - GitHub 会对 `github-actions[bot]`（默认 `GITHUB_TOKEN`）发起的 PR 触发的 `on: pull_request` workflow 启用维护者审批门禁；直接合并未审批的 Release PR 会让待审批 run 立刻过期并留下红叉（`This workflow run required approval but was not approved before it expired.`）。job 级 `if:` 过滤和 `on.pull_request.branches-ignore`（只匹配 base 分支）都无法拦截该门禁。
+  - **默认配置原则（禁止留下“默认 `GITHUB_TOKEN` + 裸 `on: pull_request`”的半成品组合）**：
+    - **零额外 Secret（默认使用 `GITHUB_TOKEN`）**：个人仓库或主要直推主分支的项目，**默认 `ci.yml` 仅在 `push`（如 `main`）触发**，不加裸 `on: pull_request`，从源头避免任何 `Action required` 与过期红叉；Release PR 合并入 `main` 后仍会触发完整 CI。
+    - **需要 `on: pull_request` CI（如开放外部 PR 或启用分支保护）**：配套为 `release-please` 配置最小权限（`contents: write`、`pull-requests: write`）的 GitHub App Token 或 Fine-grained PAT（如 `secrets.RELEASE_PLEASE_TOKEN`），让 Release PR 上的 CI 自动跑绿；若已有仓库暂未配专属 Token，合并 Release PR 前须先批准并等待 `action_required` run 跑绿再合并（网页点 Approve and run，或调用 `gh api -X POST repos/{owner}/{repo}/actions/runs/{run_id}/approve`）。
+
 ## 选择架构和依赖
 
 - 主力默认方向为 **TypeScript 全栈**：包管理用 **pnpm**，前端用 **React** 或 **Vue 3** + **Vite**，后端优先 **Hono**；可用 Monorepo 复用类型、验证规则和公共代码。

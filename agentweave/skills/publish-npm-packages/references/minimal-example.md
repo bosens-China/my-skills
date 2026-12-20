@@ -87,6 +87,8 @@ jobs:
 
 不要给最后一步传 `NPM_TOKEN` 或 `NODE_AUTH_TOKEN`。
 
+> **与 Release PR（如 `release-please`）衔接**：若使用默认 `GITHUB_TOKEN` 在 `release-please` 合并 Release PR 后打 Tag，GitHub 不会自动触发独立的 `on: push: tags` workflow。此时应把 `publish` job 放在同一个 `release-please.yml` 中，通过 `needs: release-please` 与 `if: needs.release-please.outputs.release_created == 'true'` 衔接，并为该 job 显式授予 `id-token: write`（以及 `contents: read`），同时在 npm Trusted Publisher 中将 Workflow filename 填为该合并后的 workflow 文件名。
+
 ## 首次发布
 
 Trusted Publisher 不能绑定尚不存在的包。对全新公共 scoped 包：

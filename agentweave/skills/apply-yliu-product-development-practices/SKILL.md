@@ -31,7 +31,7 @@ description: "Apply Yliu's product development practices when creating or changi
 
 ## 按需读取规范
 
-- 涉及目标用户、设备与主题、跨平台差异、项目初始化、端口、包管理、Monorepo、Git hook、`.gitattributes`、主力技术栈或社区选型时，读取 [project-and-architecture.md](references/project-and-architecture.md)。
+- 涉及目标用户、设备与主题、跨平台差异、项目初始化、端口、包管理、Monorepo、Git hook、`.gitattributes`、版本管理与 PR 发版、主力技术栈或社区选型时，读取 [project-and-architecture.md](references/project-and-architecture.md)。
 - 涉及 TypeScript、修改范围、代码清理、注释、Hook/Composable/组件抽象、目录组织或 README/文档形态时，读取 [implementation-practices.md](references/implementation-practices.md)。
 - 涉及接口、请求、TanStack 生态、路由、Loading、错误反馈、危险操作或组件库/原子化样式时，读取 [requests-routing-and-ui.md](references/requests-routing-and-ui.md)。
 - 涉及数据库、ORM、数据验证、统一响应、OpenAPI/Swagger、时间、环境变量、后端日志或生产编排时，读取 [backend-data-and-runtime.md](references/backend-data-and-runtime.md)。

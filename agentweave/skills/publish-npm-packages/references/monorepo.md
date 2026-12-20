@@ -106,7 +106,8 @@ npm publish \
 
 独立版本或只发布变化包：
 
-- 优先复用仓库已有 Changesets、Lerna 或发布脚本。
+- 优先复用仓库已有 `release-please`（多包 manifest）、Changesets、Lerna 或发布脚本。
+- 若使用 `release-please` 管理 monorepo 发版，把 npm OIDC 发布 job 放在同一个 workflow 中，按各包对应的 `release_created` 输出或 `paths_released` 只发布本次真正发版的 workspace，并确保每个已发布包都单独绑定了该 workflow 的 Trusted Publisher。
 - 只有确实需要版本计算、依赖联动和 changelog 自动化时才新增工具。
 - 确认工具最终调用支持 OIDC 的 npm CLI。
 - 不要用 `npm whoami` 判断 OIDC 是否可用；OIDC 只在 publish / stage publish / 已授权的 dist-tag 操作期间生效。
