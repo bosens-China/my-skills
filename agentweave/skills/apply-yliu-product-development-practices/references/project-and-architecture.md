@@ -21,6 +21,7 @@
 - Docker Compose、Hono 等服务需要显式配置端口。创建项目时，选择一个当前未占用的冷门端口，例如 `10107`。
 - 端口选定后写入项目配置，后续保持不变。不要在每次启动时重新生成端口。
 - Vite 会在端口冲突时自动递增，因此不需要单独分配随机端口。
+- **本地开发服务显式指定 IPv4 监听地址**：新建项目配置 Vite、webpack-dev-server 或 Node HTTP 本地开发服务时，单机开发默认显式设为 `host: '127.0.0.1'`（需要局域网、手机真机或容器/WSL 跨层访问时用 `0.0.0.0` / `host: true`），避免使用 `'localhost'` 在 Windows + Node 17+（默认 `verbatim`）下仅监听 IPv6 `::1` 导致本地或代理环境无法访问；若需调整 Node DNS 优先级强制回 IPv4，使用 `ipv4first`（不要误用 `verbatim`）。旧项目仅在排查本地访问异常时按需调整。
 - 默认使用 **pnpm**。Monorepo 使用 **pnpm workspace** 管理包。
 - 多个构建、测试或发布流程确实需要编排和缓存时，再引入 Turborepo。
 - 前端构建默认使用 **Vite**，并尽早配置清晰的路径别名。Node.js 项目优先使用原生的 `imports` 和 `exports`，避免大量深层相对路径。
