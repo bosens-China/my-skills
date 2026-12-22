@@ -23,7 +23,9 @@ description: Analyze uncommitted Git changes, organize them into minimal atomic 
 
 1. **一次盘点**：用一条只读命令合并检查 `git status --short`、`git diff --stat`、最近提交与作者历史、分支/upstream 状态，以及 local/global 的 `git-step-commit.*` 配置。没有更改直接说明。只对从文件名看不出意图的改动按需看详细 diff，避免多轮重复读仓库。
 2. **原子分组与模式分流**：按单一意图把文件分成尽量少但清晰、可独立回滚的批次，不混入无关修改。
-   - 提交消息语言为 `auto` 时：优先沿用当前作者最近历史；其次沿用仓库主要历史；无依据时用当前对话语言的简洁 Conventional Commit。
+   - 提交消息语言为 `auto` 时（默认使用简洁 Conventional Commit）：
+     1. **查看历史记录**（优先看当前作者最近提交，其次看仓库历史，忽略合并与机器人自动提交）：若历史语言单一明确，直接沿用该语言。
+     2. **结合对话语言判定**：无历史时直接使用当前对话语言；若历史为多语言混合，历史中包含当前对话语言则使用当前对话语言（如中英混合且对话为中文则用中文，日英混合且对话为日语则用日语），否则回退为英文。
    - **版本发版前缀对齐与大版本提醒**：若仓库启用了按提交前缀自动发版（如存在 `release-please-config.json`、`.releaserc*` 或相关 CI workflow），严格按对外影响选用前缀（`fix:` 补丁、`feat:` 次版本、`type!:` 或正文 `BREAKING CHANGE:` 主/大版本；`docs:` / `chore:` / `refactor:` / `test:` / `ci:` 默认不触发发版；若项目处于 `0.x` 阶段，以仓库 `release-please-config.json` 中的 `bump-minor-pre-major` / `bump-patch-for-minor-pre-major` 等实际配置为准）。
      - 检测到**疑似破坏性/不兼容变更**（如删除或改名公开导出/CLI 参数/配置键、破坏性契约变更、提高最低运行版本），或用户预期发版但改动容易因普通前缀（如 `docs:` / `refactor:` / `chore:`）漏触发发版时，**即使在 `direct` 模式下也应先暂停并明确提醒用户确认所需版本级别与前缀**（是否升级大版本并加 `!` / `BREAKING CHANGE:`，或选用 `feat:` / `fix:`），避免静默漏发版或升错版本。
    - 有效模式为 `review`，或用户只询问建议/审查时：输出精简计划（注明有效模式与来源，列每组消息、文件和一句话目的；启用自动发版时顺带注明预计版本级别）并等待确认，不直接提交。
