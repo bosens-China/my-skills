@@ -1,11 +1,11 @@
 ---
 name: git-diff-review
-description: Delegate a focused, read-only subagent review of uncommitted Git changes (staged, unstaged, and untracked files) right before committing or when explicitly requested. Checks logic bugs, edge cases, security/secret leaks, unintended files, regressions, and leftover debug code (or rule/contract conflicts in docs-as-product repos). In standalone review mode, reports prioritized findings without modifying files; in pre-commit gate mode, runs an autonomous Reviewer-Fixer loop (up to 2 rounds) for clear fixable issues before proceeding to commit, pausing only on high-risk or ambiguous decisions. Do NOT trigger automatically after routine edits or finishing implementation, and skip when changes were already reviewed with no substantive changes since, or only touch peripheral files outside the repo's core deliverables (提交前审查、审查未提交代码、派子智能体检查改动、检查未提交的 git 变更).
+description: Delegate a focused, read-only subagent review of uncommitted Git changes (staged, unstaged, and untracked files) right before committing or when explicitly requested. Checks logic bugs, edge cases, security/secret leaks, unintended files, regressions, and leftover debug code (or rule/contract conflicts in docs-as-product repos). In standalone review mode, reports prioritized findings without modifying files; in pre-commit gate mode, runs an autonomous Reviewer-Fixer loop (up to 2 rounds per commit review) for clear fixable issues before proceeding to commit, pausing only on high-risk or ambiguous decisions. Do NOT trigger automatically after routine edits or finishing implementation, and skip when changes were already reviewed with no substantive changes since, or only touch peripheral files outside the repo's core deliverables (提交前审查、审查未提交代码、派子智能体检查改动、检查未提交的 git 变更).
 ---
 
 # Git Diff Review
 
-准备提交改动前（或用户明确要求审查未提交改动时），通过独立的只读子智能体（Subagent）审查当前仓库的未提交 Git 改动。作为提交前门禁时，支持「只读 Reviewer 审查 → 直接修复明确问题 → 复用同一 Reviewer 增量复审 → 衔接提交」的轻量多角色协同闭环，并透明同步修复摘要。
+准备提交改动前（或用户明确要求审查未提交改动时），通过独立的只读子智能体（Subagent）审查当前仓库的未提交 Git 改动。作为提交前门禁时，支持「只读 Reviewer 初审 → 写角色直接修复并局部快检 → 按风险靶向增量复审 → 统一收口验证并提交」的轻量协同闭环，并透明同步修复摘要。
 
 ## 核心原则
 
@@ -17,29 +17,37 @@ description: Delegate a focused, read-only subagent review of uncommitted Git ch
 3. **优先派只读 Subagent 审查**：将审查任务委派给独立的只读子智能体（具备读文件与查看 diff 能力、不修改工作区），避免编码主上下文的惯性盲区。若当前运行环境不提供 Subagent 工具，则显式切换为独立审查视角执行同等检查并说明。
 4. **区分单独审查与提交前门禁**：
    - **用户单独要求审查（未要求提交）**：只输出分级问题与修复建议，不擅自改写文件。
-   - **作为提交前门禁（用户要求提交或提交并推送）**：保持 Reviewer Subagent 只读，由修复侧（主 Agent 或独立写权限协作角色）直接修复明确可修的问题，并复用同一 Reviewer Subagent 增量复审，减少来回打断用户；仅在命中安全止损红线时暂停交由用户拍板。
+   - **作为提交前门禁（用户要求提交或提交并推送）**：严格保持“审的只读、改的动手”（Reviewer 不直接改代码），由主 Agent（熟悉完整对话意图，优先）或独立写权限协作角色修复明确可修的问题，避免反复打断用户；仅在命中安全止损红线时暂停交由用户拍板。
 5. **不只看 diff，看关联上下文**：对关键改动必须读取周围实现、调用方或配置，确认没有破坏既有契约。
 6. **少而准，不吹毛求疵**：只报真实缺陷、明确风险或遗漏项，不纠结纯主观风格偏好。
 
 ## 审查流程
 
 1. **确认变更范围**：先用只读命令获取 `git status --short`、`git diff --stat` 与 `git diff --cached --stat`。若工作区无任何未提交改动，直接说明并结束。
-2. **委派 Subagent 执行检查**：向只读 Subagent 传入仓库路径、仓库性质、变更文件摘要及本次任务目标（若有），要求其按仓库性质重点核查以下 5 类问题：
+2. **委派 Subagent 执行初审（附导游地图）**：向只读 Subagent 传入仓库路径、仓库性质、本次任务目标、变更文件统计摘要（综合未暂存、已暂存与未跟踪文件）及**风险分级提示**（标明哪些是核心高风险文件需精读上下游，哪些是机械拆分/搬迁、测试或外围文档可快速浏览），减少无意义的盲目全仓扫描。要求其按仓库性质重点核查以下 5 类问题：
    - **逻辑与边界缺陷（或规则/契约冲突）**：代码中的空值/异常分支、状态不一致、并发竞态、错误吞掉未透出；或 Skill/规则/核心文档中的触发条件冲突、前后自相矛盾、边界漏判。
    - **安全与敏感信息**：疑似密钥/Token、硬编码凭据、路径穿越、权限绕过，或误加入的 `.env`/缓存/临时构建产物。
    - **回归与契约破坏**：接口签名、配置项、路由、构建脚本、发版流程或既有约束被意外破坏，却缺少对应更新或测试。
    - **调试与残留内容**：遗忘的 `console.log`、临时注释、无效开关、未清理的死代码、失效链接或无关改动混入。
    - **同步遗漏**：核心行为、规则或对外配置变更后，必要的测试、类型、PRD 或关联说明文件未同步更新。
 3. **汇总分级与闭环处理**：整合 Subagent 的审查结果后按场景推进：
-   - **结论等级**：`可提交`、`建议先修再提` 或 `存在阻塞问题`。
+   - **结论等级**：`可提交`、`建议先修再提` 或 `存在阻塞问题`。仅 `严重` 或明确影响正确性、安全与契约的 `中等` 问题才触发 `建议先修再提` / `存在阻塞问题`；纯 `提示` 级优化建议直接给 `可提交` 并在最终摘要列出，不触发修复与复审轮次。
    - **问题清单**（按 `严重 / 中等 / 提示` 排序）：每条仅包含 `文件路径 + 行号`、`具体问题与触发场景`、`最小修复建议`。无问题时直接说明已检查的范围与未发现阻塞问题，不硬凑建议。
    - **单独审查模式**：直接向用户输出结论与问题清单，不改文件、不提交。
-   - **提交前门禁模式（Reviewer ↔ Fixer 自动闭环）**：
-     - 结论为 `可提交`：直接进入 `git-step-commit` 提交（及按要求推送）。
+   - **提交前门禁模式（Reviewer ↔ Fixer 轻量闭环）**：
+     - 结论为 `可提交`：按需补跑收口验证后直接进入 `git-step-commit` 提交（及按要求推送）。
      - 结论为 `建议先修再提` 或 `存在阻塞问题`：先检查是否命中**暂停红线**：
        - 涉及疑似凭据/密钥泄露，或归属不明的未跟踪文件需确认保留还是删除；
        - 涉及产品需求/架构方向取舍，或需要用户拍板的破坏性大版本变更；
-       - 自动修复循环已达上限（最多 **2 轮**）仍未通过，或验证持续失败。
-     - **未命中暂停红线**（属于明确可修复的 Bug、边界漏洞、规则冲突、残留调试代码或跨文件同步遗漏）：直接动手修复并补跑相关验证 → 复用同一个 Reviewer Subagent 仅复审增量修复 → 复审结论为 `可提交` 后直接进入 `git-step-commit` 完成提交（与推送）。
+       - 本次提交的自动修复循环已达上限（单次提交最多 **2 轮**，后续新功能迭代再次提交时重新独立计数）仍未通过，或验证持续失败。
+     - **未命中暂停红线**（属于明确可修复的 Bug、边界漏洞、规则冲突、残留调试代码或跨文件同步遗漏）：
+       1. **修复 + 局部快检**：由主 Agent（或写权限角色）直接动手修复，闭环中间**只跑受影响模块的定向轻量验证**（如相关单测、局部类型检查），**禁止每轮修复都重跑全量构建、全量测试或文档站构建**。
+       2. **按风险决定是否复审**：
+          - **机械、单一、高确定性小修**（如删除残留调试语句、补全遗漏的导出或文档同步、明确单点判空且定向测试已通过）：由主 Agent 自核无误后**免派复审、直接放行**。
+          - **涉及核心逻辑、状态流、跨文件联动或安全/并发边界的修复**：必须执行**靶向增量复审**（优先复用同一 Reviewer；若环境不支持复用而需新开 Subagent 同样适用）：
+            - 由主 Agent **直接把「上轮问题清单 + 本轮每处修复的文件、行号与改前/改后片段」传入复审任务**；
+            - 明确**禁止复审 Subagent 重新运行全仓 `git diff` 或重读未改动的老文件**，仅允许按需读取被修复文件及其直接关联的局部上下文；
+            - 复审**只核对两件事**：① 上轮指出的问题是否修干净；② 本次新增修复本身是否引入新缺陷。**禁止对未改动区域二次发散挑刺**。
+       3. **收口全量验证 + 提交**：全部放行（结论为 `可提交` 或机械小修自核通过）后，在正式提交前**统一补跑 1 次完整验证**（如全量构建/Lint/测试），随后进入 `git-step-commit` 直接复用本次验证结果完成提交（与推送）。
      - **命中暂停红线**：暂停提交，向用户清晰汇报阻塞项与可选处理方式，待确认后再继续。
-   - **透明同步摘要**：走完自动修复闭环并完成提交后，必须在最终回复中简明同步「审查发现的问题 → 自动修复了什么 → 增量复审与验证结果 → 最终提交/推送结果」（若有未处理的低优先级提示项也一并列出）。
+   - **透明同步摘要**：走完自动修复闭环并完成提交后，必须在最终回复中简明同步「审查发现的问题 → 自动修复了什么 → 复审（或免复审依据）与验证结果 → 最终提交/推送结果」（若有未处理的低优先级提示项也一并列出）。
