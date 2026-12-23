@@ -4,9 +4,9 @@
 
 - 前置假设
 - package.json
-- npm 网站
+- 绑定 Trusted Publisher（CLI + 浏览器授权优先）
 - GitHub Actions workflow
-- 首次发布
+- 首次发布（CLI 发起 + 浏览器授权）
 - Staged Publishing
 - 其他 package manager
 
