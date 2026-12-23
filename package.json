@@ -20,8 +20,8 @@
     "release": "semantic-release"
   },
   "devDependencies": {
-    "@agentweave/core": "^0.5.1",
-    "@agentweave/install": "^0.5.2",
+    "@agentweave/core": "^0.6.1",
+    "@agentweave/install": "^0.6.1",
     "@semantic-release/exec": "^7.1.0",
     "conventional-changelog-conventionalcommits": "^9.3.1",
     "semantic-release": "^25.0.9"
