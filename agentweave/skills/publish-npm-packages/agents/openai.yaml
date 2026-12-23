@@ -1,4 +1,4 @@
 interface:
   display_name: "Publish npm Packages"
-  short_description: "Publish npm packages securely with current OIDC policy"
-  default_prompt: "Use $publish-npm-packages to configure secure npm publishing for this repository."
+  short_description: "Publish npm packages securely via CLI + browser auth and OIDC policy"
+  default_prompt: "Use $publish-npm-packages to configure and run secure CLI-first npm publishing (with browser authorization and OIDC Trusted Publishing) for this repository."

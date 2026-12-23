@@ -7,8 +7,8 @@
 - 检查 registry 为 `https://registry.npmjs.org/`，不要写成 `.com`。
 - 检查包名、version、scope、access、repository 和打包文件。
 - 运行 `npm pack --dry-run` 并检查 tarball 清单。
-- 检查 npm Trusted Publisher 的 repo、workflow、environment 和 allowed action 完全匹配。
-- 检查新建的 Trusted Publisher 是否仍在 2 天（48 小时）首次验证窗口内。
+- 检查 npm Trusted Publisher 的 repo、workflow、environment 和 allowed action 完全匹配（可通过 `npm trust list <pkg>` 用 CLI 直接核对）。
+- 检查新建的 Trusted Publisher 是否已在 **2 天（48 小时）首次验证窗口内由 CI 触发跑通了一次 OIDC 发布流程**（合并 Release PR、推新 Tag 或 `gh workflow run` 再次触发 CI 发布流程跑通即算激活）。
 - 检查 CI 使用受支持的 cloud-hosted runner。
 - 检查 GitHub workflow 有 `id-token: write`。
 - 检查发布步骤没有写 token（若不支持 OIDC，后备方案优先 stage-only granular token）。
@@ -32,7 +32,7 @@
 6. 是否使用 self-hosted runner。
 7. `workflow_call` 是否错误绑定了被调用文件而不是入口 workflow。
 8. `package.json.repository.url` 是否指向实际发布仓库。
-9. 新建的 Trusted Publisher 配置是否超过 **2 天** 未完成首次成功发布而过期（过期后无法使用或编辑，只能删除重建）。
+9. 新建的 Trusted Publisher 配置是否超过 **2 天（48 小时）未由 CI 触发跑通首次 OIDC 发布**而自动过期（本地手动 `npm publish` 不算验证；过期后无法使用或编辑，只能用 `npm trust revoke <pkg> --id <id>` 或网页删除后重建，并在 48 小时内触发一次 CI 发布流程激活）。
 
 npm 可能用 404 隐藏无权限资源，不要只按“包不存在”处理。
 
@@ -63,7 +63,7 @@ CircleCI、私有源码仓库或私有 npm 包当前不会生成自动 provenanc
 说明：
 
 - 修改了哪些本地文件。
-- npm 网站仍需用户填写或已经明确授权完成哪些配置。
-- 是否只运行 dry run。
-- 是否实际创建 Trusted Publisher 或发布版本。
-- 哪些限制仍存在，例如首次发布、付费私有包、self-hosted runner 或私有依赖 token。
+- 已通过 CLI（配合浏览器授权）完成了哪些远端操作（如 `npm publish`、`npm trust`、`npm access`），以及若存在 CLI 未覆盖的网页专属项（如 `Allow npm dist-tag` 或 `disallow tokens`）给出精确直达链接。
+- 是否只运行 dry run，还是已实际创建 Trusted Publisher / 发布版本。
+- 若刚创建 Trusted Publisher 且尚未跑过 CI OIDC 发布，明确提醒用户：**48 小时内让绑定的 CI 发布流程再次触发并成功发版一次即算完成绑定激活**（否则超时过期需重建）。
+- 哪些限制仍存在，例如付费私有包、self-hosted runner 或私有依赖只读 token。

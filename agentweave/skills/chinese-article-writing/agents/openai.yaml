@@ -1,4 +1,4 @@
 interface:
   display_name: "Chinese Article Writing"
-  short_description: "Write, polish, and proofread Chinese technical writing, docs, and UI/CLI copy"
-  default_prompt: "Use $chinese-article-writing to write, polish, or proofread Chinese technical articles, documentation, or UI/CLI copy and messages for clarity, tone, and formatting."
+  short_description: "Write, polish, and proofread Chinese articles, docs, READMEs, and long copy"
+  default_prompt: "Use $chinese-article-writing to write, polish, or proofread Chinese technical articles, READMEs, documentation, or substantial user-facing copy."

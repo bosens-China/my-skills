@@ -1,6 +1,6 @@
 ---
 name: file-line-audit
-description: Audit oversized source files in a repository for interactive reviews, post-change / pre-commit self-checks, and CI gates. Supports intuitive directory/file targets with extension filters, advanced include globs, .gitignore + extra exclude rules, JSON config files, and markdown/json/github outputs with optional non-zero CI exit codes. Use after completing a development stage or larger code changes, before committing, or when asked to find long files, review file-length distribution, identify split/refactor candidates, analyze technical debt, or set up a CI file-length check (阶段完成/提交前检查变更文件行数、扫描超长文件、统计代码行数、找大文件拆分、配置 CI 行数卡点).
+description: Audit oversized source files in a repository for commit-time changed-file checks, on-demand repo reviews, and CI gates. Supports directory/file targets with extension filters, advanced include globs, .gitignore + extra exclude rules, JSON config files, and markdown/json/github outputs with optional non-zero CI exit codes. Trigger right before committing code (skipping during routine coding edits) or when explicitly asked to find long files, identify split/refactor candidates, or set up a CI file-length check (提交代码前检查变更源码行数、扫描超长文件、找大文件拆分、配置 CI 行数卡点).
 license: MIT
 compatibility: Requires a bundled binary from scripts/ matching the host OS and CPU architecture (Windows amd64, Linux amd64, Linux arm64, macOS amd64, macOS arm64). Does not require git to be installed.
 metadata:
@@ -9,7 +9,7 @@ metadata:
 
 # File Line Audit
 
-审计仓库中的超长源码文件，只返回物理行数大于等于阈值的文件。默认适合 Agent 交互式排查（退出码 `0`），加上 `--fail` 即可直接用于 CI 卡点（超标退出码 `2`）。
+审计仓库中的超长源码文件，只返回物理行数大于等于阈值的文件。工作流联动中**仅在提交代码前**对待提交的新增/修改非测试源码执行自查（日常写代码过程中不自动运行）；也可按用户要求做全仓排查（默认退出码 `0`）或加 `--fail` 配置 CI 卡点（超标退出码 `2`）。
 
 ## 二进制选择
 
@@ -55,7 +55,7 @@ chmod +x <bin>
 # 复用项目配置文件，但临时只查单个子目录
 <bin> --config .line-audit.json src/auth
 
-# 阶段完成或提交前自查：仅检查本次新增/修改的非测试源码文件（400 行提醒线，不动历史老文件）
+# 提交代码前自查：仅检查本次待提交的新增/修改非测试源码文件（400 行提醒线，不动历史老文件；生成文件/Migration/大静态数据跳过）
 <bin> src/a.ts src/b.tsx --threshold 400 --exclude "*.test.*" --exclude "*.spec.*"
 ```
 

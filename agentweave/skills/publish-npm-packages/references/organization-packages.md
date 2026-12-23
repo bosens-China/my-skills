@@ -81,7 +81,7 @@ npm publish --access restricted
 
 ## Trusted Publishing
 
-公共包和私有包都可以使用 OIDC Trusted Publishing。每个包分别配置 Trusted Publisher（即使属于同一个 organization），单个包最多可绑定 10 个 Trusted Publisher。新建配置需在 **2 天内** 完成首次成功发布，否则会过期。
+公共包和私有包都可以使用 OIDC Trusted Publishing。每个包分别配置 Trusted Publisher（优先用 `npm trust` CLI + 浏览器 2FA 授权完成，即使属于同一个 organization 也需按包绑定），单个包最多可绑定 10 个 Trusted Publisher。新建配置需在 **2 天（48 小时）内由绑定的 CI Workflow 实际触发跑通一次发布流程**才算激活绑定（CI 再次触发发布流程也算），否则会过期。
 
 配置成功并验证后，进入包的 Publishing access，选择：
 

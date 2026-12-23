@@ -1,8 +1,9 @@
-# npm 配置项与 CI 字段映射
+# npm CLI 优先配置与 CI 字段映射
 
 ## 目录
 
-- npmjs.com 通用入口
+- CLI 优先策略（`npm trust` + 浏览器授权）
+- npmjs.com 网页入口（字段对照与专属项兜底）
 - GitHub Actions 字段映射
 - GitLab CI/CD 字段映射
 - CircleCI 字段映射
@@ -11,20 +12,18 @@
 - `package.json`
 - `.npmrc` 与 CI secrets
 
-## npmjs.com 通用入口
+## CLI 优先策略（`npm trust` + 浏览器授权）
 
-对每个已经存在的包进入：
+对每个已经存在于 registry 的包，**默认优先通过 `npm trust` CLI 配置 Trusted Publisher**，不要默认让用户手动打开 npmjs.com 网页逐项填表：
 
-```text
-npmjs.com → Packages → <package> → Settings → Trusted publishing
-```
+1. 先满足前置条件：npm `>=11.15.0`、当前用户对包有 write 权限、账户已开 2FA、包至少发布过一个版本、使用受支持的 cloud-hosted CI runner。
+2. 先运行 `npm whoami` 检查本地会话；若未登录或会话过期，运行 `npm login`（默认 `--auth-type=web`），把终端输出的浏览器授权链接提供给用户点击确认。
+3. 在用户确认命令后，直接执行下方的 `npm trust github/gitlab/circleci` 命令；当 CLI 触发 Web 2FA 验证链接时，由用户在浏览器点击确认放行即可。
+4. **仅在 CLI 无法覆盖时使用网页后台兜底**：例如需要勾选网页端独立的 **Allow npm dist-tag**、当前 CLI 版本对同一包新增第 2~10 条连接报错，或需开启网页专属的 `disallow tokens` 细分开关时，再给出精确网页链接指导用户点选该单项。
 
-先满足：
+## npmjs.com 网页入口（字段对照与专属项兜底）
 
-- 当前 npm 用户对包具有 write 权限。
-- npm 账户已启用 2FA。
-- 包已经发布过至少一个版本。
-- 准备使用受支持的 cloud-hosted CI runner。
+如需核对字段或在网页补齐 CLI 未覆盖的单项，进入：`https://www.npmjs.com/package/<package>/access`（即 `npmjs.com → Packages → <package> → Settings → Trusted publishing`）。
 
 每个包最多可同时保留 **10 个** Trusted Publisher 连接（例如区分正式发布、预发布或不同 CI 平台）。已创建的连接不可直接修改；需要变更字段时，删除旧连接后新建。
 
@@ -34,7 +33,7 @@ npmjs.com → Packages → <package> → Settings → Trusted publishing
 - 可按需独立勾选是否允许直接执行 `npm publish`。
 - 可按需独立勾选 **Allow npm dist-tag**（允许 OIDC 运行 `npm dist-tag ls/add/rm`，需 npm `>=11.21.0` 或 `>=12.2.0`）。
 
-**48 小时首次验证期限**：新建的 Trusted Publisher 必须在 **2 天内** 完成首次成功发布以绑定仓库不可变身份；超时未验证会过期失效，只能删除后重建。
+**48 小时首次 CI 验证期限**：新建的 Trusted Publisher 必须在 **2 天（48 小时）内由绑定的 CI Workflow 实际跑通一次 OIDC 发布**（`npm publish` 或 `npm stage publish`）以绑定仓库不可变身份——**让 CI 再次触发一次发布流程发版（如合并 Release PR、推新 Tag 或 `gh workflow run` 触发 `workflow_dispatch`）即算完成激活**；本地手动 `npm publish` 不算。超时未验证会自动过期失效，只能通过 `npm trust revoke`（或网页删除）后重建。
 
 ## GitHub Actions 字段映射
 
@@ -208,17 +207,16 @@ npm trust revoke @acme/widgets --id <trust-id>
 
 ## Publishing access
 
-先验证一次 OIDC 发布，再进入：
+先通过 CI 验证一次 OIDC 发布完成 48 小时绑定激活，再收紧传统凭据权限：
 
-```text
-Package → Settings → Publishing access
-```
-
-选择：
-
-```text
-Require two-factor authentication and disallow tokens
-```
+1. 可先用 CLI 将包设为发布强制交互式 2FA（拒绝 bypass 2FA automation token）：
+   ```bash
+   npm access set mfa=publish @acme/widgets
+   ```
+2. 若需进一步彻底禁用一切传统 token 发布（网页专属增强项），引导用户打开 `https://www.npmjs.com/package/@acme/widgets/access`（`Package → Settings → Publishing access`），勾选：
+   ```text
+   Require two-factor authentication and disallow tokens
+   ```
 
 此设置禁止传统 token 发布，但不会阻止 Trusted Publisher。更严格时同时：
 

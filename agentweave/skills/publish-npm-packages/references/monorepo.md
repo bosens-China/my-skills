@@ -60,7 +60,7 @@ Workflow: release.yml
 Environment: npm
 ```
 
-但每个 npm 包都必须单独建立配置。新 workspace 的包必须先完成首次发布；新建的 Trusted Publisher 配置需在 **2 天内** 完成首次成功发布，否则会过期失效。
+但每个 npm 包都必须单独建立配置（推荐用下方 `npm trust` CLI 批量循环配合浏览器一次 2FA 授权完成）。新 workspace 的包必须先完成首次发布；新建的 Trusted Publisher 配置需在 **2 天（48 小时）内由绑定的 CI Workflow 实际触发并跑通一次发布流程**（CI 再次触发该包发版流程即算），否则该包的绑定会过期失效。
 
 ## 批量配置
 
