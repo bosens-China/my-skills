@@ -2,6 +2,8 @@
 
 这个仓库是所有技能的唯一来源，采用 AgentWeave 标准跨平台插件布局，并通过 **GitHub Releases** 分发构建归档（`agentweave-dist.tar.gz`）。`dist/`、归档文件以及编译生成的 Go 二进制文件均不提交到 Git 仓库。
 
+> 产品规则与决策基线见 [docs/index.md](./docs/index.md) 与 [docs/PRD.md](./docs/PRD.md)；改动已建档技能的核心行为前按需查阅对应 PRD，改完同步更新。
+
 ## 我们怎样支持不同平台
 
 - `agentweave/plugin.json` 维护中立标准插件元信息。
