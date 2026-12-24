@@ -33,9 +33,10 @@ description: Analyze uncommitted Git changes, organize them into minimal atomic 
 ## 按需同步、推送与后续自动化
 
 - **安全推送**：仅在用户明确要求时推送（远端已有同名分支先 `git pull --rebase` 再 `git push`，无远端分支用 `git push -u`；冲突或被拒保留现场立即停止，绝不强推）。仅要求推送时不自动提交或 stash 未提交改动。
-- **同步 GitHub 仓库元信息与合并策略**（具备已登录 `gh` CLI 时顺手检查，不可用时静默跳过）：
-  - 若仓库 `description`、`homepage`、`topics` 为空或与 `README.md` / `package.json` / `plugin.json` 明显不符，顺手补全或更新（无明确主页不硬填 URL）。
-  - 个人仓库或新仓库默认设为仅开启 **Rebase 变基合并**（`gh repo edit --enable-rebase-merge --enable-merge-commit=false --enable-squash-merge=false`）；多人协作旧仓只提醒不擅改。
+- **同步 GitHub 仓库元信息与合并策略**（仅在实际**推送到 GitHub 远端**且本机具备已登录、有管理写权限的 `gh` CLI 时按需检查；仅本地提交、非 GitHub 托管如 GitLab/Gitee/自建 Git、无 remote、`gh` 未装/未登录或无权限时**一律静默跳过**，绝不报错或阻塞推送）：
+  - **按需触发**：仅在新仓首次推送，或推送默认分支且本次改动了 `README.md`、`package.json`、`plugin.json` 等项目定位信息时顺手检查（日常纯代码微调或非默认特性分支推送直接跳过）。
+  - **个人仓/新仓**：若 `description`、`homepage`、`topics` 为空或与项目最新定位明显不符，顺手补全或更新（无明确对外主页不硬填 URL）；PR 合并策略默认设为仅开启 **Rebase 变基合并**（`gh repo edit --enable-rebase-merge --enable-merge-commit=false --enable-squash-merge=false`）。
+  - **多人协作旧仓**：发现描述、主页、关键词或合并策略明显不符时**仅提醒、绝不擅自修改**远端配置。
 - **跟进并按偏好合并 Release PR**（仓库含 `release-please` 且具备 `gh` CLI 时检查，仅针对**本次推送触发或更新的 Release PR**，绝不碰普通功能 PR）：
   - 按 `releasePrMerge` 偏好分流（`ask` / `manual` / `auto`）。
   - 执行 `auto`（或用户同意帮忙合并）时：① 确认 Release PR 已包含本次最新提交；② 若存在 `action_required` 的 workflow run，先调 `gh api -X POST repos/{owner}/{repo}/actions/runs/{run_id}/approve` 批准运行，避免合并后过期留红叉；③ **30 秒低频静默等待终态**：禁止用 `gh pr checks --watch` 或高频轮询把中间进度持续刷入上下文，改为每 **30 秒**静默检查一次（支持定时器/异步回调的环境优先用定时器，避免阻塞；无定时器时用单条静默后台检查且仅在终态输出 1 行结果）；全部跑绿且无冲突后按仓库策略合并（如 `gh pr merge <num> --rebase`）。

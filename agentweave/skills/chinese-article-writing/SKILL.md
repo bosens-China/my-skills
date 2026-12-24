@@ -17,7 +17,7 @@ description: "Create, rewrite, polish, and proofread Chinese technical articles,
 ## 工作方式
 
 - **创作或重写**：写技术文章、博客或技术分享时，先读 [个人写作风格与范例](./references/style-and-examples.md) 对齐叙事骨架与语气；规划 `README.md` 或手册目录时按需读 [文档体系与命名](./references/doc-structure.md)。
-- **润色与校对**（含提交前检查）：按需对照 [中文排版与标点速查](./references/formatting-rules.md)，在不改变原意、不抹平作者声音的前提下修复拗口冗余、语气割裂、术语/大小写不一及中英间距与标点混用。
+- **润色与校对**（含提交前检查）：按需对照 [中文排版与标点速查](./references/formatting-rules.md)，在不改变原意、不抹平作者声音的前提下修复拗口冗余、语气割裂、术语/大小写不一及中英间距与标点混用；涉及 `README.md` 时一并对照 [文档体系与命名](./references/doc-structure.md) 核对极简结构。
 
 ## 核心写作红线
 
