@@ -22,7 +22,7 @@
 
 - **适用范围**：有版本号的产品、插件、npm 包、CLI 或 GitHub Release 产物默认接入 `googleapis/release-please-action`（无版本概念的内部服务不强加；已稳定使用 Changesets / `semantic-release` 的旧项目继续沿用）。
 - **提交前缀与目录粒度**：
-  - `fix:`（及按配置纳入的 `perf:`）→ Patch；`feat:` → Minor；`type!:` 或正文 `BREAKING CHANGE:` → Major（注意 `0.x` 下 `bump-minor-pre-major` 等配置影响）；`docs:` / `chore:` / `refactor:` / `test:` / `ci:` 默认不发版。
+  - `fix:`（及按配置纳入的 `perf:`）→ Patch；`feat:` → Minor；大版本 / 破坏性变更统一用标题 `type!:` 配合正文 `BREAKING CHANGE: <变更与迁移说明>`；`docs:` / `chore:` / `refactor:` / `test:` / `ci:` 默认不发版。
   - **规则/Skill/模板即产物的仓库**修改生效能力时用 `feat:` / `fix:` 而非 `docs:`，避免漏发版。
   - 单包仓库配根目录 `"."`；Monorepo 在 `release-please-config.json` 与 `.release-please-manifest.json` 按子包声明，只为有实质改动的包升版。
 - **同 Workflow 串联下游发布**：合并 Release PR 后，npm OIDC 发包、构建归档上传 Release 等下游 job 放在**同一 workflow** 内，通过 `release-please` 的 `release_created` / `tag_name` outputs 条件触发，避免默认 `GITHUB_TOKEN` 无法触发二次 workflow。
