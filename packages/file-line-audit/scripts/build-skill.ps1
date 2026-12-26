@@ -28,7 +28,7 @@ try {
     $env:GOOS = $goos
     $env:GOARCH = $goarch
     $outputPath = Join-Path $outputDir $target.Output
-    & go build -trimpath "-ldflags=-s -w" -o $outputPath ./cmd/line-audit
+    & go build -buildvcs=false -trimpath "-ldflags=-s -w" -o $outputPath ./cmd/line-audit
     if ($LASTEXITCODE -ne 0) {
       throw "go build failed for $goos/$goarch (exit $LASTEXITCODE)"
     }

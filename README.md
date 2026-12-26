@@ -39,6 +39,10 @@ npx @agentweave/install bosens-China/my-skills -t codex,cursor,antigravity -y
 npx @agentweave/install bosens-China/my-skills --release --ref v0.4.0 --all -y
 ```
 
+## 在 CI 中单独使用 file-line-audit
+
+从 [Releases](https://github.com/bosens-China/my-skills/releases) 选择固定版本，直接下载对应平台的独立附件（例如 Linux x64 使用 `line-audit-linux-amd64`），核对 SHA-256 后再执行。无需解压插件归档。构建脚本关闭 Go 的 VCS 元信息嵌入，避免无关技能提交改变二进制摘要。
+
 ## 协议
 
 [MIT](./LICENSE)

@@ -49,8 +49,18 @@ jobs:
           chmod +x ./packages/file-line-audit/scripts/build-skill.sh
           ./packages/file-line-audit/scripts/build-skill.sh
 
+      - name: Check native binaries and resolve locked Core version
+        id: toolchain
+        run: |
+          npm run plugins:check:binaries
+          node -p "'core=' + require('./package-lock.json').packages['node_modules/@agentweave/core'].version" >> "$GITHUB_OUTPUT"
+
       - name: Build and pack multi-platform plugin archive
-        run: npm run plugins:pack
+        uses: bosens-China/AgentWeave/actions/release@v1
+        with:
+          node-version: '24'
+          core-version: ${{ steps.toolchain.outputs.core }}
+          upload-release: 'false'
 
       - name: Validate packed archive with installer
         run: npm run plugins:check
