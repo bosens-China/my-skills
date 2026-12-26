@@ -26,6 +26,9 @@
           {
             "path": "agentweave-dist.tar.gz",
             "name": "agentweave-dist.tar.gz"
+          },
+          {
+            "path": "agentweave/skills/file-line-audit/scripts/line-audit-*"
           }
         ]
       }
