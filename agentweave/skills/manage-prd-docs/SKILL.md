@@ -1,25 +1,26 @@
 ---
 name: manage-prd-docs
-description: "Manage product requirements across current decisions (docs/PRD.md, docs/prd/), future plans (docs/plans/), and active multi-step implementation with AI handoff progress (docs/work/). Scale-aware: activates for projects with an existing PRD tree, multi-step/cross-session features, or explicit PRD requests while skipping trivial one-shot changes. Asks high-impact clarifying questions, splits oversized PRDs semantically, and merges completed work automatically (讨论需求、记录需求、整理需求、查看需求进度、接手推进、未来版本、收口需求、拆分 PRD)."
+description: "Silently and automatically manage product requirements across current decisions (docs/PRD.md, docs/prd/), future plans (docs/plans/), and active multi-step implementation with AI handoff progress (docs/work/). Zero-prompt workflow: automatically records discussions and decisions without asking for write permission; uses full work/TODO tracking for large/multi-step work, writes final decisions directly to current PRD after completing small changes, and skips trivial chores. Asks only high-impact clarifying questions on requirement ambiguities, splits oversized PRDs semantically, and merges completed work automatically (讨论需求、记录需求、整理需求、查看需求进度、接手推进、未来版本、收口需求、拆分 PRD)."
 ---
 
 # Manage PRD Docs
 
-沉淀和推进产品需求：消除关键歧义，按生命周期三层落盘，让任何接手的 AI 一眼看懂现状、进度与下一步，并通过语义拆分控制单文件体积。
+无感自动沉淀和推进产品需求：流程上免询问自动落盘，按规模分层控制落盘时机，让任何接手的 AI 一眼看懂现状、进度与下一步，并通过语义拆分控制单文件体积。
 
-## 1. 按规模智能启用与克制追问
+## 1. 无感自动启用、三档落盘与克制追问
 
-- **何时启用**：
-  1. 仓库已存在 `docs/PRD.md`、`docs/index.md`、`docs/plans/` 或 `docs/work/`，且本次涉及产品行为或需求变更；
-  2. 跨多阶段、跨会话或多模块协同的中大型新产品/复杂需求；
-  3. 用户明确要求讨论、记录、整理、拆分、交接或收口 PRD。
-- **何时跳过**：尚无 PRD 目录的轻量工具，或单次对话即可顺手完成的小功能、局部交互微调、缺陷修复与纯技术重构——直接动手闭环，**不创建临时 `docs/work/` 目录**。
-- **克制追问（落盘前先去大歧义）**：只聚焦目标边界模糊、与现有契约冲突、高返工成本分叉或数据结构/权限不可逆的 **1~3 个**高影响问题，尽量附推荐选项（如「默认按 A，还是按 B？」）；次要文案/样式细节直接取合理默认并简短说明。
-- **落盘分流**：
-  - 已有实质共识但留待决项 → `docs/plans/<slug>/PRD.md`（标「草案」并单列「待决问题」）；
-  - 已成型未动工 → `docs/plans/<slug>/PRD.md`（只写基于基线的增量）；
-  - 本轮直接实施的多步需求 → `docs/work/<slug>/`（建 `PRD.md` 与交接 `TODO.md`，不绕路 `plans/`）；
-  - 已有 PRD 项目的轻量现行行为调整 → 直接更新 `docs/PRD.md` 或 `docs/prd/<module>.md`。
+- **流程免询问（硬原则）**：只要命中需要记录的场景，**隐式自动进入并直接落盘，严禁询问“要不要整理/更新/写入 PRD”或索要落盘授权**；落盘后在回复末尾简短附文件路径告知即可。
+- **一句话边界标尺**：「一周后换一个全新 AI 接手，如果不知道这件事，会不会改坏功能、踩同样的坑，或把今天刚拍板的取舍再讨论一遍？」——**会就记，不会就跳过**。
+- **按规模三档自动分流**：
+  1. **大需求 / 长讨论 / 新产品 / 大迁移（讨论即落盘、开工先建看板）**
+     - 场景：新产品或新核心模块、大型技术迁移/架构切换（换库、换协议、换构建分发机制等）、跨多步/跨会话协作，或尚未动工但已聊出明确产品规则/边界/取舍结论的讨论。
+     - 落盘：有实质共识未动工 → 自动写入 `docs/plans/<slug>/PRD.md`（留少量待决项标「草案」并单列「待决问题」）；本轮直接开工 → 自动建立 `docs/work/<slug>/`（含 `PRD.md` 与交接 `TODO.md`，不绕路 `plans/`）。
+  2. **小需求（先做完，再顺手落盘到现行 PRD）**
+     - 场景：单轮对话即可闭环的独立小功能、对外行为/默认规则调整、踩坑敲定的红线或「非目标」、对外契约（CLI/API/配置语义）微调。
+     - 落盘：**不建临时 `docs/work/` 和 `TODO.md`**，直接实现并验证；完成后顺手把最终生效的结论直接更新/补记进 `docs/PRD.md` 或 `docs/prd/<module>.md`（仅在**个人/自有长期维护仓库**尚无 PRD 时顺手建最小 `docs/PRD.md` 并在 `AGENTS.md` 留路标；多人协作旧仓或外部开源仓若本无 PRD 体系，不擅自新建目录或改 `AGENTS.md`），兼顾干活效率与长期可读性。
+  3. **极小杂活（彻底跳过，不碰 PRD）**
+     - 场景：临时整理（挪目录、格式化、改名、修错别字、删死代码）、纯 Bug 修复（仅恢复既有预期、未改规则）、纯内部重构（对外行为零变化）、一次性脚本/Demo/问答探索、琐碎依赖或 lint 微调，以及不打算长期维护的临时玩具仓。
+- **克制追问（只问需求大分叉，绝不问流程）**：只在需求本身存在目标边界模糊、与现有契约冲突、高返工分叉或数据结构/权限不可逆时，简短追问 **1~3 个**高影响问题并附推荐选项（如「默认按 A，还是按 B？」）；次要文案/样式/常规细节直接取合理默认并顺手说明。
 
 ## 2. 三层结构与省上下文阅读顺序
 

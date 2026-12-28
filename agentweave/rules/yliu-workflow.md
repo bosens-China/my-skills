@@ -1,5 +1,5 @@
 ---
-description: "Connect Yliu's independent skills into a streamlined workflow: scale-aware PRD planning, personal development conventions, and an explicit commit-time pipeline (line audit, selective Chinese doc polish, adaptive single/multi-subagent diff review, and atomic commits). Never auto-commit without explicit user request."
+description: "Connect Yliu's independent skills into a streamlined workflow: silent three-tier PRD management, personal development conventions, and an explicit commit-time pipeline (line audit, selective Chinese doc polish, adaptive single/multi-subagent diff review, and atomic commits). Never auto-commit without explicit user request."
 alwaysApply: true
 ---
 
@@ -7,9 +7,10 @@ alwaysApply: true
 
 本插件内的技能各自独立，按“日常轻装编码、明确要求时再提交”配合使用：
 
-1. **产品规划与需求管理 → `manage-prd-docs`（按规模智能启用）**
-   - 仅在仓库已建立 `docs/PRD.md`（或 `docs/index.md`）体系、跨多步/多会话的中大型需求，或用户明确要求规划/记录 PRD 时加载，按现行 / 计划 / 进行中三层落盘并在验收完成后自动收口；单轮对话可顺手闭环的小功能、局部调整或缺陷修复直接实施，不创建临时 PRD 目录。
-   - **让 PRD 持续生效**：仓库已有 `docs/PRD.md` 时，改动产品规则或对外行为前先按需查阅对应 PRD 对齐边界，改完同步更新对应 PRD；新建 PRD 体系时顺手在根目录 `AGENTS.md` 留一行入口路标。
+1. **产品规划与需求管理 → `manage-prd-docs`（无感自动、三档节奏）**
+   - **流程免询问**：讨论产品需求、技术大迁移或沉淀决策时隐式自动生效，直接落盘并附路径告知，**严禁反问“要不要整理/更新 PRD”**（仅在需求方向存在高返工大分叉时顺手抛 1~3 个带推荐项的简短确认）。
+   - **三档分流**：① 新产品、大型技术迁移、跨多步/跨会话需求或聊出明确共识的讨论 → 自动落 `docs/plans/` 或 `docs/work/`（含 `TODO.md`），验收全通过后自动收口；② 单轮即可闭环、但改变了产品能力/默认规则/对外契约或敲定红线的小需求 → 不建 `docs/work/`，先直接做完验证，再顺手将最终结论落盘到现行 `docs/PRD.md` 或 `docs/prd/`（多人协作旧仓或外部开源仓若本无 PRD 体系，不擅自新建目录或改 `AGENTS.md`）；③ 临时整理、纯 Bug 修复、纯内部重构、一次性脚本等极小杂活 → 彻底跳过。
+   - **让 PRD 持续生效**：仓库已有 `docs/PRD.md` 时，改动产品规则或对外行为前先按需查阅对应 PRD 对齐边界，改完同步更新对应 PRD；首次建立 PRD 体系时顺手在根目录 `AGENTS.md` 留一行入口路标。
 2. **产品与代码实现 → `apply-yliu-product-development-practices` + `modernize-ecmascript`（JS/TS 运行时代码）**
    - 执行应用与产品研发（新建项目、技术选型、功能开发、重构、前后端与 UI 实现、测试验证）时加载 `apply-yliu-product-development-practices`，套用个人默认技术栈与工程偏好（优先级：用户本次明确要求 > 旧项目已稳定方案 > 默认偏好）。
    - 编写或修改 JavaScript / TypeScript **运行时代码**时，配合 `modernize-ecmascript` 扫一眼其内置的近 4 年能力速览，在项目转换链或目标运行时原生支持的前提下优先采用现代语法与标准内置 API（纯类型修改跳过，不顺手改无关老代码，不擅自加 polyfill）。

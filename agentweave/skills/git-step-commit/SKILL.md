@@ -39,8 +39,8 @@ description: Analyze uncommitted Git changes, organize them into minimal atomic 
   - **多人协作旧仓**：发现描述、主页、关键词或合并策略明显不符时**仅提醒、绝不擅自修改**远端配置。
 - **跟进并按偏好合并 Release PR**（仓库含 `release-please` 且具备 `gh` CLI 时检查，仅针对**本次推送触发或更新的 Release PR**，绝不碰普通功能 PR）：
   - 按 `releasePrMerge` 偏好分流（`ask` / `manual` / `auto`）。
-  - 执行 `auto`（或用户同意帮忙合并）时：① 确认 Release PR 已包含本次最新提交；② 若存在 `action_required` 的 workflow run，先调 `gh api -X POST repos/{owner}/{repo}/actions/runs/{run_id}/approve` 批准运行，避免合并后过期留红叉；③ **30 秒低频静默等待终态**：禁止用 `gh pr checks --watch` 或高频轮询把中间进度持续刷入上下文，改为每 **30 秒**静默检查一次（支持定时器/异步回调的环境优先用定时器，避免阻塞；无定时器时用单条静默后台检查且仅在终态输出 1 行结果）；全部跑绿且无冲突后按仓库策略合并（如 `gh pr merge <num> --rebase`）。
-  - **终态监控（成功不管、失败排障）**：合并触发下游 CI/发版 workflow（或 PR 检查本身失败）时，同样以 30 秒低频静默关注至终态——**最终成功不刷 CI 日志**，**仅在失败时**拉取失败 job 关键报错（如 `gh run view <id> --log-failed`）定位根因并协助修复（遇冲突/缺权限同样立即停止汇报）。
+  - 执行 `auto`（或用户同意帮忙合并）时：① 确认 Release PR 已包含本次最新提交；② 若存在 `action_required` 的 workflow run，先调 `gh api -X POST repos/{owner}/{repo}/actions/runs/{run_id}/approve` 批准运行，避免合并后过期留红叉；③ **智能自适应静默等待终态**：禁止用 `gh pr checks --watch` 或高频轮询把中间进度刷入上下文；根据 workflow 类型、运行中的 job 复杂度或最近同类成功 run 的历史耗时动态决定检查间隔（通常按预计剩余耗时的 60%~80% 估算，封顶 2~3 分钟）——轻量检查（约 ≤1 分钟）首轮等 **30s**，中长构建/测试（如编译、多平台打包、E2E，约 1~5 分钟）首轮直接等 **1~2 分钟**，超长 CI（>5 分钟）首轮等 **2~3 分钟**；后续若仍在进行中则渐进拉长（如 30s → 60s → 120s，封顶 2~3 分钟），临近预计完成或仅剩收尾步骤时适当缩回 30~60s（支持定时器/异步回调的环境优先用定时器避免阻塞；无定时器时用单条静默后台检查且仅在终态输出 1 行结果）；全部跑绿且无冲突后按仓库策略合并（如 `gh pr merge <num> --rebase`）。
+  - **终态监控（成功不管、失败排障）**：合并触发下游 CI/发版 workflow（或 PR 检查本身失败）时，同样按上述**智能自适应间隔**静默关注至终态——**最终成功不刷 CI 日志**，**仅在失败时**拉取失败 job 关键报错（如 `gh run view <id> --log-failed`）定位根因并协助修复（遇冲突/缺权限同样立即停止汇报）。
 
 ## 结果回报
 
