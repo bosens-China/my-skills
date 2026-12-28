@@ -28,34 +28,36 @@ jobs:
           cache: true
           cache-dependency-path: packages/file-line-audit/go.sum
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-
-      - name: Install Node dependencies
-        run: npm ci
-
-      - name: Check Go format and vet
-        run: npm run go:check
-
-      - name: Test file-line-audit
+      - name: Check Go format, vet and test
         working-directory: packages/file-line-audit
-        run: go test -race -v ./...
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+          go vet ./...
+          go test -race -v ./...
 
-      - name: Build cross-platform Go binaries
+      - name: Build and verify cross-platform Go binaries
+        id: toolchain
         run: |
           chmod +x ./packages/file-line-audit/scripts/build-skill.sh
           ./packages/file-line-audit/scripts/build-skill.sh
-
-      - name: Check native binaries and resolve locked Core version
-        id: toolchain
-        run: |
-          npm run plugins:check:binaries
-          node -p "'core=' + require('./package-lock.json').packages['node_modules/@agentweave/core'].version" >> "$GITHUB_OUTPUT"
+          for bin in \
+            line-audit-windows-amd64.exe \
+            line-audit-linux-amd64 \
+            line-audit-linux-arm64 \
+            line-audit-darwin-amd64 \
+            line-audit-darwin-arm64; do
+            test -s "agentweave/skills/file-line-audit/scripts/$bin"
+          done
+          echo "core=$(jq -r '.packages["node_modules/@agentweave/core"].version' package-lock.json)" >> "$GITHUB_OUTPUT"
+          echo "install=$(jq -r '.packages["node_modules/@agentweave/install"].version' package-lock.json)" >> "$GITHUB_OUTPUT"
 
       - name: Build and pack multi-platform plugin archive
+        id: pack
         uses: bosens-China/AgentWeave/actions/release@v1
         with:
           node-version: '24'
@@ -63,7 +65,7 @@ jobs:
           upload-release: 'false'
 
       - name: Validate packed archive with installer
-        run: npm run plugins:check
+        run: npx --yes "@agentweave/install@${{ steps.toolchain.outputs.install }}" "${{ steps.pack.outputs.archive-path }}" -t codex,claude,cursor,antigravity,pi --dry-run --json
 
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
