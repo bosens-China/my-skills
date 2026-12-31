@@ -7,10 +7,10 @@ alwaysApply: true
 
 本插件内的技能各自独立，按“日常轻装编码、明确要求时再提交”配合使用：
 
-1. **产品规划与需求管理 → `manage-prd-docs`（无感自动、三档节奏）**
+1. **产品规划与需求管理 → `manage-prd-docs`（无感自动、三档节奏与持续瘦身）**
    - **流程免询问**：讨论产品需求、技术大迁移或沉淀决策时隐式自动生效，直接落盘并附路径告知，**严禁反问“要不要整理/更新 PRD”**（仅在需求方向存在高返工大分叉时顺手抛 1~3 个带推荐项的简短确认）。
-   - **三档分流**：① 新产品、大型技术迁移、跨多步/跨会话需求或聊出明确共识的讨论 → 自动落 `docs/plans/` 或 `docs/work/`（含 `TODO.md`），验收全通过后自动收口；② 单轮即可闭环、但改变了产品能力/默认规则/对外契约或敲定红线的小需求 → 不建 `docs/work/`，先直接做完验证，再顺手将最终结论落盘到现行 `docs/PRD.md` 或 `docs/prd/`（多人协作旧仓或外部开源仓若本无 PRD 体系，不擅自新建目录或改 `AGENTS.md`）；③ 临时整理、纯 Bug 修复、纯内部重构、一次性脚本等极小杂活 → 彻底跳过。
-   - **让 PRD 持续生效**：仓库已有 `docs/PRD.md` 时，改动产品规则或对外行为前先按需查阅对应 PRD 对齐边界，改完同步更新对应 PRD；首次建立 PRD 体系时顺手在根目录 `AGENTS.md` 留一行入口路标。
+   - **三档分流**：① 新产品、大型技术迁移、跨多步/跨会话需求或聊出明确共识的讨论 → 自动落 `docs/plans/` 或 `docs/work/`（含 `TODO.md`），主体上线验收通过后及时全量或阶段性拆封收口（剩远期尾项剥回 `plans/`），绝不堆积僵尸 `work/`；② 单轮即可闭环、但改变了产品能力/默认规则/对外契约或敲定红线的小需求 → 不建 `docs/work/`，先直接做完验证，再顺手将最终结论落盘到现行 `docs/PRD.md` 或 `docs/prd/`（多人协作旧仓或外部开源仓若本无 PRD 体系，不擅自新建目录或改 `AGENTS.md`）；③ 临时整理、纯 Bug 修复、纯内部重构、一次性脚本等极小杂活 → 彻底跳过。
+   - **防膨胀与防冲突**：改动、下线产品能力或收口需求时，同步反查并清扫关联 PRD（含「非目标」）、`docs/plans/` 与过期辅助调研中的旧描述，合并重叠文档，收尾核对行数与零断链；首次建立 PRD 体系时顺手在根目录 `AGENTS.md` 留一行入口路标。
 2. **JS / TS 运行时代码 → `modernize-ecmascript`（先核对近 4 年标准能力）**
    - 只要**编写或修改 JavaScript / TypeScript 运行时代码**（不限新项目、修 Bug、重构或脚本，仅纯类型/interface/`.d.ts` 修改跳过），**先读取 `modernize-ecmascript`** 核对近 4 年 ECMAScript 能力速览与目标包真实运行基线，避免手写老样板逻辑——重点留意：`Object.groupBy`、`Promise.withResolvers`/`Promise.try`、`Set` 集合方法（`union`/`intersection`/`difference` 等）、`RegExp.escape`、Iterator helpers、`Map` upsert（`getOrInsert`）、`using`/`await using`、`Array.fromAsync`、`Error.isError`、`Uint8Array` Base64/Hex 等。按其基线规则确认目标运行时原生支持（纯语法含转换链，带协议的新语法须同时满足）后优先采用，不顺手重构无关老代码，不擅自加 polyfill。
 3. **应用与产品研发 → `apply-yliu-product-development-practices`**
